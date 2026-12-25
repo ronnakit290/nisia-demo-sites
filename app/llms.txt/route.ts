@@ -15,6 +15,7 @@ export function GET() {
       `${s.summary.en}. ${s.summary.th}`,
       "",
       ...LANGS.flatMap((lang) => s.pages.map((p) => `- [${s.name[lang]}${p ? ` / ${p}` : ""} (${lang})](${BASE_URL}${pathOf(lang, s.id, p)})`)),
+      ...LANGS.map((lang) => `- [${s.name[lang]} dashboard demo (${lang})](${BASE_URL}${pathOf(lang, s.id, "dashboard")})`),
       "",
     ]),
   ].join("\n");
