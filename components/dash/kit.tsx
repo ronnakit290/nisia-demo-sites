@@ -1,6 +1,7 @@
 "use client";
 import * as stylex from "@stylexjs/stylex";
 import { Check, CircleAlert, Clock, LoaderCircle, Minus } from "lucide-react";
+import { ask } from "@/components/Confirm";
 
 /** Small building blocks. Each dashboard composes its own screens from these plus its own StyleX. */
 export type Tone = "good" | "warn" | "bad" | "info" | "plain";
@@ -39,8 +40,18 @@ export function Pill({ tone = "plain", children }: { tone?: Tone; children: Reac
   return <span {...stylex.props(s.pill, fill[tone])}><Icon size={13} aria-hidden />{children}</span>;
 }
 
-export function ActionButton({ primary, ...props }: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & { primary?: boolean }) {
-  return <button type="button" {...props} {...stylex.props(s.btn, primary && s.btnPrimary, props.disabled && s.btnOff)} />;
+/**
+ * Action of a workboard. A change of state asks first in a dialog; `direct` is for view switches and navigation.
+ */
+export function ActionButton({ primary, direct, onClick, ...props }: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style" | "onClick"> & { primary?: boolean; direct?: boolean; onClick?: () => void }) {
+  const press = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!onClick) return;
+    if (direct || props["aria-pressed"] !== undefined) return onClick();
+    const el = e.currentTarget;
+    const about = el.closest("li, tr, article")?.querySelector("strong, h3, h4, td")?.textContent ?? "";
+    ask({ title: el.getAttribute("aria-label") || el.textContent?.trim() || "", body: about && <strong>{about}</strong>, run: onClick });
+  };
+  return <button type="button" data-act {...props} onClick={press} {...stylex.props(s.btn, primary && s.btnPrimary, props.disabled && s.btnOff)} />;
 }
 
 /** Horizontal bars with the value written on each row. */
@@ -74,6 +85,8 @@ export function Columns({ label, rows, format = String }: { label: string; rows:
   );
 }
 
+const growX = stylex.keyframes({ from: { transform: "scaleX(0)" } });
+const growY = stylex.keyframes({ from: { transform: "scaleY(0)" } });
 const s = stylex.create({
   stats: { display: "grid", gap: 10, gridTemplateColumns: { default: "repeat(2, minmax(0, 1fr))", "@media (min-width: 900px)": "repeat(auto-fit, minmax(180px, 1fr))" } },
   stat: { display: "flex", flexDirection: "column", gap: 2, padding: 14, borderRadius: "var(--radius, 16px)", backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", borderTopWidth: 4, minWidth: 0 },
@@ -91,11 +104,11 @@ const s = stylex.create({
   barRow: { display: "grid", gap: 4 },
   barText: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 },
   track: { height: 10, borderRadius: 99, backgroundColor: "color-mix(in srgb, var(--muted) 18%, transparent)", overflow: "hidden" },
-  barFill: (width: string) => ({ display: "block", height: "100%", width, borderRadius: 99, backgroundColor: "var(--brand)", transition: "width 500ms cubic-bezier(0.2,0.7,0.2,1)" }),
+  barFill: (width: string) => ({ display: "block", height: "100%", width, borderRadius: 99, backgroundColor: "var(--brand)", transition: "width 500ms cubic-bezier(0.2,0.7,0.2,1)", transformOrigin: "left", animationName: growX, animationDuration: "900ms", animationTimingFunction: "cubic-bezier(0.2,0.8,0.2,1)" }),
   cols: { display: "flex", alignItems: "flex-end", gap: 6, minHeight: 160 },
   col: { flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 },
   colValue: { fontSize: 11 },
-  colFill: (height: string) => ({ width: "100%", maxWidth: 40, height, minHeight: 2, borderRadius: 6, backgroundColor: "color-mix(in srgb, var(--brand) 45%, var(--surface))", transition: "height 500ms" }),
+  colFill: (height: string) => ({ width: "100%", maxWidth: 40, height, minHeight: 2, borderRadius: 6, backgroundColor: "color-mix(in srgb, var(--brand) 45%, var(--surface))", transition: "height 500ms", transformOrigin: "bottom", animationName: growY, animationDuration: "900ms", animationTimingFunction: "cubic-bezier(0.2,0.8,0.2,1)" }),
   colOn: { backgroundColor: "var(--accent)" },
   colLabel: { fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap" },
 });

@@ -22,6 +22,7 @@ import { DashFrame, type DashTab } from "@/components/dash/DashFrame";
 import { ActionButton, Bars, Columns, Panel, Pill, Stat, Stats, type Tone } from "@/components/dash/kit";
 import { Autocomplete } from "@/components/fields";
 import { DEFAULT_FORMAT, formatDateTime, parseISODate } from "@/lib/datetime";
+import { ask } from "@/components/Confirm";
 import { useDemoState } from "@/lib/demo-store";
 import { money, type Lang } from "@/lib/i18n";
 import { REST_ZONES } from "../content";
@@ -183,7 +184,7 @@ export function RestaurantDashboard({ lang }: { lang: Lang }) {
   ];
 
   const renderTableCard = (t: DiningTable) => (
-    <button key={t.id} type="button" onClick={() => cycleTable(t.id)} {...stylex.props(s.tableCard, tBorder[t.status])}>
+    <button key={t.id} type="button" onClick={() => { const next = TABLE_CYCLE[(TABLE_CYCLE.indexOf(t.status) + 1) % TABLE_CYCLE.length]; ask({ title: `${t.code}: ${RD_COPY.tableStatus[next][lang]}`, body: <strong>{RD_COPY.tableStatus[t.status][lang]} → {RD_COPY.tableStatus[next][lang]}</strong>, run: () => cycleTable(t.id) }); }} {...stylex.props(s.tableCard, tBorder[t.status])}>
       <div {...stylex.props(s.tableTop)}>
         <strong {...stylex.props(s.tableCode)}>{t.code}</strong>
         <Pill tone={TABLE_TONE[t.status]}>{RD_COPY.tableStatus[t.status][lang]}</Pill>

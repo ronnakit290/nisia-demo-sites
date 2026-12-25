@@ -1,13 +1,15 @@
 "use client";
 import * as stylex from "@stylexjs/stylex";
 import { useMemo, useState } from "react";
-import { ArrowRight, Banknote, BedDouble, CalendarDays, Check, Clock, LayoutDashboard, LogIn, LogOut, Sparkles, User, X } from "lucide-react";
+import { ArrowRight, Banknote, BedDouble, CalendarDays, Check, Clock, LayoutDashboard, LogIn, LogOut, Sparkles, User } from "lucide-react";
 import { money, type Lang } from "@/lib/i18n";
 import { DEFAULT_FORMAT, formatDateTime, parseISODate } from "@/lib/datetime";
 import { useDemoState } from "@/lib/demo-store";
 import { DashFrame, type DashTab } from "@/components/dash/DashFrame";
 import { ActionButton, Bars, Columns, Panel, Pill, Stat, Stats, type Tone } from "@/components/dash/kit";
 import { Calendar } from "@/components/Calendar";
+import { ask } from "@/components/Confirm";
+import { Dialog, openDialog } from "@/components/Dialog";
 import { Autocomplete } from "@/components/fields";
 import { ROOMS } from "../content";
 import {
@@ -260,7 +262,7 @@ export function HotelDashboard({ lang }: { lang: Lang }) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setHousekeeping(room.code, HK_NEXT[hk])}
+                        onClick={() => ask({ title: `${room.code}: ${HK_LABEL[HK_NEXT[hk]][lang]}`, body: <strong>{rt.name[lang]} · {HK_LABEL[hk][lang]} → {HK_LABEL[HK_NEXT[hk]][lang]}</strong>, run: () => setHousekeeping(room.code, HK_NEXT[hk]) })}
                         {...stylex.props(s.hkBtn)}
                       >
                         <Pill tone={HK_TONE[hk]}>{HK_LABEL[hk][lang]}</Pill>
@@ -274,7 +276,7 @@ export function HotelDashboard({ lang }: { lang: Lang }) {
                         <button
                           key={iso}
                           type="button"
-                          onClick={() => setSelectedBookingId(hit.id)}
+                          onClick={() => { setSelectedBookingId(hit.id); openDialog("stay"); }}
                           aria-label={`${room.code} ${hit.guestName[lang]}`}
                           {...stylex.props(
                             s.tapeBook,
@@ -293,11 +295,10 @@ export function HotelDashboard({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          {selectedBooking && (
-            <div key={selectedBooking.id} ref={(el) => el?.scrollIntoView({ block: "nearest" })} {...stylex.props(s.detailBar)}>
-              <div {...stylex.props(s.rowInfo)}>
+          <Dialog dialogKey="stay" lang={lang} title={selectedBooking ? `${selectedBooking.roomCode} · ${selectedBooking.guestName[lang]}` : ""}>
+            {selectedBooking && (
+              <>
                 <div {...stylex.props(s.rowTop)}>
-                  <strong>{selectedBooking.roomCode} · {selectedBooking.guestName[lang]}</strong>
                   <Pill tone={BK_TONE[selectedBooking.status]}>{BK_LABEL[selectedBooking.status][lang]}</Pill>
                   <Pill tone={selectedBooking.depositStatus === "paid" ? "good" : "bad"}>
                     {selectedBooking.depositStatus === "paid" ? HDT.depositPaid[lang] : `${HDT.depositPending[lang]} ${money(selectedBooking.depositAmount, lang)}`}
@@ -306,21 +307,20 @@ export function HotelDashboard({ lang }: { lang: Lang }) {
                 <span {...stylex.props(s.muted)}>
                   {formatDateTime(selectedBooking.checkIn, dateFmt)} <ArrowRight size={13} aria-hidden /> {formatDateTime(selectedBooking.checkOut, dateFmt)} ({bookingNights(selectedBooking)} {HDT.nightsUnit[lang]}) · {selectedBooking.phone}
                 </span>
-              </div>
-              <div {...stylex.props(s.btnGroup)}>
-                {selectedBooking.status === "reserved" && (
-                  <ActionButton primary onClick={() => checkIn(selectedBooking.id)}><LogIn size={15} aria-hidden />{HDT.checkInBtn[lang]}</ActionButton>
-                )}
-                {selectedBooking.status === "in_house" && (
-                  <ActionButton onClick={() => checkOut(selectedBooking.id, selectedBooking.roomCode)}><LogOut size={15} aria-hidden />{HDT.checkOutBtn[lang]}</ActionButton>
-                )}
-                {selectedBooking.depositStatus === "pending" && (
-                  <ActionButton primary onClick={() => markDepositPaid(selectedBooking.id)}><Banknote size={15} aria-hidden />{HDT.markPaid[lang]}</ActionButton>
-                )}
-                <ActionButton aria-label={HDT.closeBtn[lang]} onClick={() => setSelectedBookingId(null)}><X size={15} aria-hidden /></ActionButton>
-              </div>
-            </div>
-          )}
+                <div {...stylex.props(s.btnGroup)}>
+                  {selectedBooking.status === "reserved" && (
+                    <ActionButton primary onClick={() => checkIn(selectedBooking.id)}><LogIn size={15} aria-hidden />{HDT.checkInBtn[lang]}</ActionButton>
+                  )}
+                  {selectedBooking.status === "in_house" && (
+                    <ActionButton onClick={() => checkOut(selectedBooking.id, selectedBooking.roomCode)}><LogOut size={15} aria-hidden />{HDT.checkOutBtn[lang]}</ActionButton>
+                  )}
+                  {selectedBooking.depositStatus === "pending" && (
+                    <ActionButton primary onClick={() => markDepositPaid(selectedBooking.id)}><Banknote size={15} aria-hidden />{HDT.markPaid[lang]}</ActionButton>
+                  )}
+                </div>
+              </>
+            )}
+          </Dialog>
         </Panel>
       )}
 

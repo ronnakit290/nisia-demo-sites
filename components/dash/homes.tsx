@@ -16,7 +16,8 @@ import { Kpis, Ring, type Kpi } from "./widgets";
 
 export type HomeProps = {
   lang: Lang; site: SiteId; name: string; today: string; rows: Rows; modules: Module[]; visible: Module[]; on: string[];
-  go: (screen: string) => void; add: (moduleId: string) => void; can: (id: string) => boolean; toggle: (id: string) => void;
+  go: (screen: string) => void; add: (moduleId: string, extra?: { prefill?: Record<string, string> }) => void;
+  open: (moduleId: string, rowId: string) => void; list: (title: string, moduleId: string, ids: string[]) => void; can: (id: string) => boolean; toggle: (id: string) => void;
   upcoming: React.ReactNode; dayList: (day: string) => React.ReactNode; marks: Record<string, string>;
 };
 
@@ -108,11 +109,13 @@ function Line({ main, sub, end, onClick, thumb }: { main: React.ReactNode; sub?:
     </li>
   );
 }
-function Meter({ label, value, max, note, tone }: { label: string; value: number; max: number; note: string; tone?: "bad" | "warn" }) {
+function Meter({ label, value, max, note, tone, onClick }: { label: string; value: number; max: number; note: string; tone?: "bad" | "warn"; onClick: () => void }) {
   return (
-    <li {...stylex.props(s.meter)}>
+    <li>
+      <button type="button" onClick={onClick} {...stylex.props(s.plain, s.meter)}>
       <span {...stylex.props(s.meterHead)}><span>{label}</span><strong {...stylex.props(tone === "bad" && s.badInk)}>{note}</strong></span>
       <span aria-hidden {...stylex.props(s.track)}><span {...stylex.props(s.fill(`${max ? Math.min(100, (Math.max(0, value) / max) * 100) : 0}%`), tone === "bad" && s.fillBad, tone === "warn" && s.fillWarn)} /></span>
+      </button>
     </li>
   );
 }
@@ -142,7 +145,7 @@ function Industrial(p: HomeProps) {
             <div key={lane.title} {...stylex.props(s.lane)}>
               <h3 {...stylex.props(s.laneHead)}>{lane.title}<span>{lane.cards.length}</span></h3>
               {lane.cards.map((r) => (
-                <button key={r.id} type="button" onClick={() => p.go(lane.to)} {...stylex.props(s.ticket)}>
+                <button key={r.id} type="button" onClick={() => p.open(lane.to, r.id)} {...stylex.props(s.ticket)}>
                   <strong {...stylex.props(s.mono)}>{v(r.v.no)}</strong><span>{v(r.v.title)}</span><span {...stylex.props(s.small)}>{money(num(r.v.price ?? r.v.amount), p.lang)}</span>
                 </button>
               ))}
@@ -152,16 +155,16 @@ function Industrial(p: HomeProps) {
       </Box>
       <div {...stylex.props(s.two)}>
         <Box p={p} title={tr("ต้นทุนเทียบราคาขาย|Cost against price|成本对比售价")} to="costs">
-          <Items>{wos.map((r) => { const c = jobCost(r, p.rows), price = num(r.v.price); return <Meter key={r.id} label={`${v(r.v.no)} ${v(r.v.title)}`} value={c} max={price} note={`${money(c, p.lang)} / ${money(price, p.lang)}`} tone={c > price * 0.8 ? "warn" : undefined} />; })}</Items>
+          <Items>{wos.map((r) => { const c = jobCost(r, p.rows), price = num(r.v.price); return <Meter key={r.id} onClick={() => p.open("workorders", r.id)} label={`${v(r.v.no)} ${v(r.v.title)}`} value={c} max={price} note={`${money(c, p.lang)} / ${money(price, p.lang)}`} tone={c > price * 0.8 ? "warn" : undefined} />; })}</Items>
         </Box>
         <Box p={p} title={tr("ระดับคลังวัตถุดิบ|Stock levels|库存水位")} to="stock">
           <div {...stylex.props(s.gauges)}>
             {stock.map((r) => (
-              <figure key={r.id} {...stylex.props(s.gauge)}>
+              <button key={r.id} type="button" onClick={() => p.open("stock", r.id)} {...stylex.props(s.plain, s.gauge)}>
                 <Ring value={num(r.v.qty)} max={Math.max(num(r.v.min) * 3, num(r.v.qty))} label={v(r.v.qty)} color={r.s === 1 ? "var(--bad)" : "var(--ok)"} />
-                <figcaption {...stylex.props(s.small)}>{v(r.v.name)}</figcaption>
+                <span {...stylex.props(s.small)}>{v(r.v.name)}</span>
                 {pill("stock", r)}
-              </figure>
+              </button>
             ))}
           </div>
         </Box>
@@ -197,7 +200,7 @@ function Clinic(p: HomeProps) {
                 <strong {...stylex.props(s.columnHead)}>{name}</strong>
                 <div {...stylex.props(s.slots)}>
                   {todays.filter((r) => text(r.v.staff, "en") === key).map((r) => (
-                    <button key={r.id} type="button" onClick={() => p.go("appointments")} title={`${v(r.v.time)} ${v(r.v.customer)} ${v(r.v.service)}`} {...stylex.props(s.slot(top(text(r.v.time, "en"))))}>
+                    <button key={r.id} type="button" onClick={() => p.open("appointments", r.id)} title={`${v(r.v.time)} ${v(r.v.customer)} ${v(r.v.service)}`} {...stylex.props(s.slot(top(text(r.v.time, "en"))))}>
                       <strong>{v(r.v.time)} {v(r.v.customer)}</strong><span>{v(r.v.service)}</span>
                     </button>
                   ))}
@@ -205,7 +208,7 @@ function Clinic(p: HomeProps) {
               </div>
             ))}
           </div>
-          <Items>{todays.map((r) => <Line key={r.id} main={`${v(r.v.time)} ${v(r.v.customer)}`} sub={v(r.v.service)} end={pill("appointments", r)} onClick={() => p.go("appointments")} />)}</Items>
+          <Items>{todays.map((r) => <Line key={r.id} main={`${v(r.v.time)} ${v(r.v.customer)}`} sub={v(r.v.service)} end={pill("appointments", r)} onClick={() => p.open("appointments", r.id)} />)}</Items>
         </Box>
         <div {...stylex.props(s.stack)}>
           <CalendarBox p={p} title={tr("ปฏิทินนัด|Appointment calendar|预约日历")} />
@@ -213,7 +216,7 @@ function Clinic(p: HomeProps) {
             <div {...stylex.props(s.gauges)}>
               {list("courses").map((r) => {
                 const total = Number(/\d+/.exec(text(r.v.course, "en"))?.[0] ?? 10);
-                return <figure key={r.id} {...stylex.props(s.gauge)}><Ring value={num(r.v.left)} max={total} label={`${num(r.v.left)}/${total}`} /><figcaption {...stylex.props(s.small)}>{v(r.v.customer)}</figcaption></figure>;
+                return <button key={r.id} type="button" onClick={() => p.open("courses", r.id)} {...stylex.props(s.plain, s.gauge)}><Ring value={num(r.v.left)} max={total} label={`${num(r.v.left)}/${total}`} /><span {...stylex.props(s.small)}>{v(r.v.customer)}</span></button>;
               })}
             </div>
           </Box>
@@ -243,7 +246,7 @@ function Services(p: HomeProps) {
       ]} />
       <div {...stylex.props(s.two)}>
         <Box p={p} title={tr("โครงการและกำหนดส่ง|Projects and deadlines|项目与交期")} to="projects">
-          <Items>{projects.map((r) => <Line key={r.id} main={v(r.v.title)} sub={`${v(r.v.customer)} · ${tr("ส่ง|due|交期")} ${when(v(r.v.due), p.lang)} · ${v(r.v.who)}`} end={pill("projects", r)} onClick={() => p.go("projects")} />)}</Items>
+          <Items>{projects.map((r) => <Line key={r.id} main={v(r.v.title)} sub={`${v(r.v.customer)} · ${tr("ส่ง|due|交期")} ${when(v(r.v.due), p.lang)} · ${v(r.v.who)}`} end={pill("projects", r)} onClick={() => p.open("projects", r.id)} />)}</Items>
         </Box>
         <Box p={p} title={tr("ประเมินราคาแปล|Price estimator|翻译报价器")} to="quotes">
           <div {...stylex.props(s.estimator)}>
@@ -254,7 +257,7 @@ function Services(p: HomeProps) {
           </div>
         </Box>
         <Box p={p} title={tr("ภาระงานผู้แปล|Linguist workload|译员工作量")} to="linguists">
-          <Items>{list("linguists").map((r) => { const jobs = projects.filter((x) => same(x.v.who, r.v.name)).length; return <Meter key={r.id} label={`${v(r.v.name)} · ${v(r.v.pair)}`} value={jobs} max={3} note={`${jobs} ${tr("งาน|jobs|个项目")}`} />; })}</Items>
+          <Items>{list("linguists").map((r) => { const jobs = projects.filter((x) => same(x.v.who, r.v.name)).length; return <Meter key={r.id} onClick={() => p.open("linguists", r.id)} label={`${v(r.v.name)} · ${v(r.v.pair)}`} value={jobs} max={3} note={`${jobs} ${tr("งาน|jobs|个项目")}`} />; })}</Items>
         </Box>
         <CalendarBox p={p} title={tr("ปฏิทินกำหนดส่ง|Deadline calendar|交期日历")} />
       </div>
@@ -278,7 +281,7 @@ function Hotel(p: HomeProps) {
     <>
       <Hero p={p} look="banner" title={tr("ยินดีต้อนรับสู่แผงต้อนรับ|Front desk at a glance|前台总览")} note={`${when(p.today, p.lang)} · ${tr("เข้าพัก|occupancy|入住率")} ${share}%`} action={{ label: tr("จองห้องใหม่|New booking|新建预订"), module: "bookings" }} />
       <div {...stylex.props(s.hotelTop)}>
-        <div {...stylex.props(s.occupancy)}><Ring value={share} max={100} size={150} label={`${share}%`} /><span {...stylex.props(s.small)}>{busy.length}/{rooms.length} {tr("ห้อง|rooms|间")}</span></div>
+        <button type="button" onClick={() => p.list(tr("ห้องที่มีผู้เข้าพัก|Occupied rooms|已入住房间"), "rooms", busy.map((r) => r.id))} {...stylex.props(s.plain, s.occupancy)}><Ring value={share} max={100} size={150} label={`${share}%`} /><span {...stylex.props(s.small)}>{busy.length}/{rooms.length} {tr("ห้อง|rooms|间")}</span></button>
         <Kpis items={[
           { label: "ADR", value: busy.length ? Math.round(revenue / busy.length) : 0, format: cash(p.lang), go: () => p.go("rooms") },
           { label: "RevPAR", value: rooms.length ? Math.round(revenue / rooms.length) : 0, format: cash(p.lang), go: () => p.go("rooms") },
@@ -294,7 +297,7 @@ function Hotel(p: HomeProps) {
         {floors.filter((f) => floor === "all" || f === floor).map((f) => (
           <div key={f} {...stylex.props(s.floor)}>
             {rooms.filter((r) => floorOf(r) === f).map((r) => (
-              <button key={r.id} type="button" onClick={() => p.go("rooms")} aria-label={`${v(r.v.name)} ${m("rooms").statuses[r.s].label[p.lang]}`} title={`${v(r.v.name)} · ${m("rooms").statuses[r.s].label[p.lang]}`} {...stylex.props(s.room, tones[r.s])}>{/\d+/.exec(text(r.v.name, "en"))?.[0]}</button>
+              <button key={r.id} type="button" onClick={() => p.open("rooms", r.id)} aria-label={`${v(r.v.name)} ${m("rooms").statuses[r.s].label[p.lang]}`} title={`${v(r.v.name)} · ${m("rooms").statuses[r.s].label[p.lang]}`} {...stylex.props(s.room, tones[r.s])}>{/\d+/.exec(text(r.v.name, "en"))?.[0]}</button>
             ))}
           </div>
         ))}
@@ -305,7 +308,7 @@ function Hotel(p: HomeProps) {
           {days.map((d) => <span key={d} {...stylex.props(s.small, s.center)}>{d.slice(8)}</span>)}
           {list("bookings").map((r) => (
             <div key={r.id} {...stylex.props(s.ganttRow)}>
-              <span {...stylex.props(s.ganttName)}>{v(r.v.customer)} · {v(r.v.room)}</span>
+              <button type="button" onClick={() => p.open("bookings", r.id)} {...stylex.props(s.plain, s.ganttName)}>{v(r.v.customer)} · {v(r.v.room)}</button>
               {days.map((d) => <span key={d} {...stylex.props(s.cell, d >= text(r.v.checkin, "en") && d < text(r.v.checkout, "en") && s.cellOn)} />)}
             </div>
           ))}
@@ -313,10 +316,10 @@ function Hotel(p: HomeProps) {
       </Box>
       <div {...stylex.props(s.two)}>
         <Box p={p} title={tr("รายการเข้าพัก|Arrivals|抵店名单")} to="bookings">
-          <Items>{list("bookings").map((r) => <Line key={r.id} main={v(r.v.customer)} sub={`${v(r.v.room)} · ${when(v(r.v.checkin), p.lang)} – ${when(v(r.v.checkout), p.lang)}`} end={pill("bookings", r)} onClick={() => p.go("bookings")} />)}</Items>
+          <Items>{list("bookings").map((r) => <Line key={r.id} main={v(r.v.customer)} sub={`${v(r.v.room)} · ${when(v(r.v.checkin), p.lang)} – ${when(v(r.v.checkout), p.lang)}`} end={pill("bookings", r)} onClick={() => p.open("bookings", r.id)} />)}</Items>
         </Box>
         <Box p={p} title={tr("ช่องทางจอง (ตัวอย่าง)|Booking channels (sample)|渠道（示例）")} to="channels">
-          <Items>{list("channels").map((r) => <Line key={r.id} main={v(r.v.channel)} sub={`${tr("เปิดขาย|open|开放")} ${v(r.v.open)} ${tr("ห้อง|rooms|间")}`} end={pill("channels", r)} onClick={() => p.go("channels")} />)}</Items>
+          <Items>{list("channels").map((r) => <Line key={r.id} main={v(r.v.channel)} sub={`${tr("เปิดขาย|open|开放")} ${v(r.v.open)} ${tr("ห้อง|rooms|间")}`} end={pill("channels", r)} onClick={() => p.open("channels", r.id)} />)}</Items>
         </Box>
       </div>
       <CalendarBox p={p} wide title={tr("ปฏิทินกิจกรรมที่พัก|Property calendar|酒店日历")} />
@@ -337,7 +340,7 @@ function Property(p: HomeProps) {
       <Hero p={p} look="split" title={tr("ไปป์ไลน์การขายของทีม|The team's sales pipeline|团队销售漏斗")} note={tr("ลีด ทรัพย์ นัดชม และค่านายหน้า|Leads, listings, viewings and commission|线索、房源、看房与佣金")} action={{ label: tr("เพิ่มลีด|New lead|新增线索"), module: "leads" }} />
       {stages.length > 0 && (
         <ol {...stylex.props(s.funnel)}>
-          {stages.map((st, i) => <li key={st.label.en} {...stylex.props(s.chevron)}><strong {...stylex.props(s.big)}>{funnel[i]}</strong><span>{st.label[p.lang]}</span></li>)}
+          {stages.map((st, i) => <li key={st.label.en} {...stylex.props(s.chevronItem)}><button type="button" onClick={() => p.list(st.label[p.lang], "deals", deals.filter((r) => r.s === i).map((r) => r.id))} {...stylex.props(s.plain, s.chevron)}><strong {...stylex.props(s.big)}>{funnel[i]}</strong><span>{st.label[p.lang]}</span></button></li>)}
         </ol>
       )}
       <Box p={p} title={tr("กระดานดีล|Deal board|成交看板")} to="deals" span>
@@ -345,7 +348,7 @@ function Property(p: HomeProps) {
           {stages.map((st, i) => (
             <div key={st.label.en} {...stylex.props(s.lane)}>
               <h3 {...stylex.props(s.laneHead)}>{st.label[p.lang]}<span>{deals.filter((r) => r.s === i).length}</span></h3>
-              {deals.filter((r) => r.s === i).map((r) => <button key={r.id} type="button" onClick={() => p.go("deals")} {...stylex.props(s.ticket)}><strong>{v(r.v.customer)}</strong><span>{v(r.v.listing)}</span><span {...stylex.props(s.small)}>{money(num(r.v.value), p.lang)}</span></button>)}
+              {deals.filter((r) => r.s === i).map((r) => <button key={r.id} type="button" onClick={() => p.open("deals", r.id)} {...stylex.props(s.ticket)}><strong>{v(r.v.customer)}</strong><span>{v(r.v.listing)}</span><span {...stylex.props(s.small)}>{money(num(r.v.value), p.lang)}</span></button>)}
             </div>
           ))}
         </div>
@@ -354,7 +357,7 @@ function Property(p: HomeProps) {
         <Box p={p} title={tr("ทรัพย์เด่น|Listings|精选房源")} to="listings">
           <div {...stylex.props(s.cards)}>
             {listings.slice(0, 3).map((r, i) => (
-              <button key={r.id} type="button" onClick={() => p.go("listings")} {...stylex.props(s.card)}>
+              <button key={r.id} type="button" onClick={() => p.open("listings", r.id)} {...stylex.props(s.card)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {shots[i] && <img src={shots[i]} alt="" width={480} height={300} loading="lazy" {...stylex.props(s.cardImg)} />}
                 <span {...stylex.props(s.cardText)}><strong>{v(r.v.name)}</strong><span>{money(num(r.v.price), p.lang)}</span>{pill("listings", r)}</span>
@@ -363,13 +366,13 @@ function Property(p: HomeProps) {
           </div>
         </Box>
         <Box p={p} title={tr("ค่านายหน้า|Commission|佣金")} to="commission">
-          <div {...stylex.props(s.donut)}>
+          <button type="button" onClick={() => p.list(tr("ค่านายหน้า|Commission|佣金"), "commission", list("commission").map((r) => r.id))} {...stylex.props(s.plain, s.donut)}>
             <Ring value={paid} max={paid + owed} size={130} label={paid + owed ? `${Math.round((paid / (paid + owed)) * 100)}%` : "0%"} color="var(--ok)" />
             <dl {...stylex.props(s.dl)}>
               <dt {...stylex.props(s.small)}>{tr("จ่ายแล้ว|Paid|已支付")}</dt><dd {...stylex.props(s.dd)}>{money(paid, p.lang)}</dd>
               <dt {...stylex.props(s.small)}>{tr("รอจ่าย|Unpaid|待支付")}</dt><dd {...stylex.props(s.dd)}>{money(owed, p.lang)}</dd>
             </dl>
-          </div>
+          </button>
         </Box>
       </div>
       <CalendarBox p={p} wide title={tr("ปฏิทินนัดชมและโอน|Viewing and transfer calendar|看房与过户日历")} />
@@ -389,21 +392,21 @@ function Florist(p: HomeProps) {
       {p.can("orders") && (
         <ul {...stylex.props(s.days)}>
           {days.map((d, i) => (
-            <li key={d}><button type="button" onClick={() => p.go("orders")} {...stylex.props(s.day, i === 0 && s.dayOn)}><span>{i === 0 ? tr("วันนี้|Today|今天") : when(d, p.lang)}</span><strong {...stylex.props(s.big)}>{orders.filter((r) => r.v.date === d).length}</strong><span {...stylex.props(s.tiny)}>{tr("ออเดอร์ส่ง|deliveries|单配送")}</span></button></li>
+            <li key={d}><button type="button" onClick={() => p.list(`${tr("ออเดอร์ส่ง|Deliveries|配送订单")} ${when(d, p.lang)}`, "orders", orders.filter((r) => r.v.date === d).map((r) => r.id))} {...stylex.props(s.day, i === 0 && s.dayOn)}><span>{i === 0 ? tr("วันนี้|Today|今天") : when(d, p.lang)}</span><strong {...stylex.props(s.big)}>{orders.filter((r) => r.v.date === d).length}</strong><span {...stylex.props(s.tiny)}>{tr("ออเดอร์ส่ง|deliveries|单配送")}</span></button></li>
           ))}
         </ul>
       )}
       <div {...stylex.props(s.two)}>
         <Box p={p} title={tr("ออเดอร์ล่าสุด|Recent orders|最近订单")} to="orders">
-          <Items>{orders.map((r, i) => <Line key={r.id} thumb={shots[i % (shots.length || 1)]} main={v(r.v[m("orders").fields[1].key])} sub={`${v(r.v.customer)} · ${v(r.v.venue)}`} end={pill("orders", r)} onClick={() => p.go("orders")} />)}</Items>
+          <Items>{orders.map((r, i) => <Line key={r.id} thumb={shots[i % (shots.length || 1)]} main={v(r.v[m("orders").fields[1].key])} sub={`${v(r.v.customer)} · ${v(r.v.venue)}`} end={pill("orders", r)} onClick={() => p.open("orders", r.id)} />)}</Items>
         </Box>
         <Box p={p} title={tr("เส้นทางจัดส่ง|Delivery route|配送路线")} to="delivery">
           <ol {...stylex.props(s.route)}>
-            {list("delivery").map((r) => <li key={r.id} {...stylex.props(s.stop)}><strong>{v(r.v.venue)}</strong><span {...stylex.props(s.small)}>{v(r.v.driver)} · {when(v(r.v.date), p.lang)}</span>{pill("delivery", r)}</li>)}
+            {list("delivery").map((r) => <li key={r.id} {...stylex.props(s.stop)}><button type="button" onClick={() => p.open("delivery", r.id)} {...stylex.props(s.plain, s.stopBtn)}><strong>{v(r.v.venue)}</strong><span {...stylex.props(s.small)}>{v(r.v.driver)} · {when(v(r.v.date), p.lang)}</span>{pill("delivery", r)}</button></li>)}
           </ol>
         </Box>
         <Box p={p} title={tr("ความสดของดอกไม้และวัสดุ|Freshness of stock|花材新鲜度")} to="stock">
-          <Items>{list("stock").map((r) => { const left = Math.round((Date.parse(text(r.v.useby, "en")) - Date.parse(p.today)) / 86_400_000); return <Meter key={r.id} label={`${v(r.v.name)} (${v(r.v.qty)})`} value={left} max={7} note={`${left} ${tr("วัน|days|天")}`} tone={left <= 2 ? "bad" : left <= 4 ? "warn" : undefined} />; })}</Items>
+          <Items>{list("stock").map((r) => { const left = Math.round((Date.parse(text(r.v.useby, "en")) - Date.parse(p.today)) / 86_400_000); return <Meter key={r.id} onClick={() => p.open("stock", r.id)} label={`${v(r.v.name)} (${v(r.v.qty)})`} value={left} max={7} note={`${left} ${tr("วัน|days|天")}`} tone={left <= 2 ? "bad" : left <= 4 ? "warn" : undefined} />; })}</Items>
         </Box>
         <CalendarBox p={p} title={tr("ปฏิทินวันส่ง|Delivery calendar|配送日历")} />
       </div>
@@ -433,7 +436,7 @@ function Restaurant(p: HomeProps) {
           {lanes.map((st, i) => (
             <div key={st.label.en} {...stylex.props(s.lane)}>
               <h3 {...stylex.props(s.laneHead)}>{st.label[p.lang]}<span>{kitchen.filter((r) => r.s === i).length}</span></h3>
-              {kitchen.filter((r) => r.s === i).map((r) => <button key={r.id} type="button" onClick={() => p.go("kitchen")} {...stylex.props(s.ticket, s.paper)}><strong {...stylex.props(s.mono)}>{v(r.v.table)}</strong><span>{v(r.v.dish)}</span><span {...stylex.props(s.tiny)}>{v(r.v.note)}</span></button>)}
+              {kitchen.filter((r) => r.s === i).map((r) => <button key={r.id} type="button" onClick={() => p.open("kitchen", r.id)} {...stylex.props(s.ticket, s.paper)}><strong {...stylex.props(s.mono)}>{v(r.v.table)}</strong><span>{v(r.v.dish)}</span><span {...stylex.props(s.tiny)}>{v(r.v.note)}</span></button>)}
             </div>
           ))}
         </div>
@@ -444,12 +447,17 @@ function Restaurant(p: HomeProps) {
             {Array.from({ length: 10 }, (_, i) => {
               const key = `Table ${i + 1}`, state = eating(key) ? 1 : booked(key) ? 2 : 0;
               const label = [tr("ว่าง|Free|空闲"), tr("มีลูกค้า|Seated|用餐中"), tr("จองไว้|Reserved|已预订")][state];
-              return <button key={key} type="button" onClick={() => p.go(state === 2 ? "reservations" : "orders")} {...stylex.props(s.table, state === 1 && s.tableBusy, state === 2 && s.tableHeld)}><strong>{i + 1}</strong><span {...stylex.props(s.tiny)}>{label}</span></button>;
+              const press = () => {
+                const found = state === 2 ? list("reservations").find((r) => r.v.date === p.today && text(r.v.table, "en") === key && r.s === 0) : orders.find((r) => text(r.v.table, "en") === key && r.s === 0);
+                if (found) p.open(state === 2 ? "reservations" : "orders", found.id);
+                else if (p.can("orders")) p.add("orders", { prefill: { table: key } });
+              };
+              return <button key={key} type="button" data-table={i + 1} onClick={press} {...stylex.props(s.table, state === 1 && s.tableBusy, state === 2 && s.tableHeld)}><strong>{i + 1}</strong><span {...stylex.props(s.tiny)}>{label}</span></button>;
             })}
           </div>
         </Box>
         <Box p={p} title={tr("เมนูขายดี|Popular dishes|热门菜品")} to="menu">
-          <Items>{list("menu").map((r, i) => <Line key={r.id} thumb={shots[i % (shots.length || 1)]} main={v(r.v.name)} sub={money(num(r.v.price), p.lang)} end={pill("menu", r)} onClick={() => p.go("menu")} />)}</Items>
+          <Items>{list("menu").map((r, i) => <Line key={r.id} thumb={shots[i % (shots.length || 1)]} main={v(r.v.name)} sub={money(num(r.v.price), p.lang)} end={pill("menu", r)} onClick={() => p.open("menu", r.id)} />)}</Items>
         </Box>
       </div>
       <CalendarBox p={p} wide title={tr("ปฏิทินจองและวัตถุดิบ|Bookings and supplies calendar|订位与采购日历")} />
@@ -463,6 +471,9 @@ export const HOMES: Record<SiteId, (p: HomeProps) => React.ReactNode> = { indust
 const wide = "@media (min-width: 1100px)";
 const phone = "@media (max-width: 600px)";
 const s = stylex.create({
+  plain: { borderWidth: 0, backgroundColor: "transparent", color: "inherit", font: "inherit", textAlign: "inherit", cursor: "pointer", translate: { default: "none", ":hover": "0 -2px" }, transform: { default: "none", ":active": "scale(0.97)" }, transition: "translate 200ms, transform 150ms" },
+  chevronItem: { display: "grid", minWidth: 0 },
+  stopBtn: { display: "grid", justifyItems: "start", gap: 4, width: "100%", padding: 0, textAlign: "start" },
   hazard: { height: 6, backgroundImage: "repeating-linear-gradient(135deg, var(--accent) 0 10px, #111 10px 20px)" },
   hero: { position: "relative", overflow: "hidden", display: "grid", gridTemplateColumns: { default: "minmax(0, 1fr)", [wide]: "minmax(0, 1fr) minmax(0, 46%)" }, alignItems: "stretch", borderRadius: "var(--radius)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "var(--surface)" },
   heroSolo: { gridTemplateColumns: "minmax(0, 1fr)" },

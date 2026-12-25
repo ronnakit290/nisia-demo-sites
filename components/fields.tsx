@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { l, type Lang } from "@/lib/i18n";
 import { DEFAULT_FORMAT, formatDateTime, pad, type DateTimeType } from "@/lib/datetime";
 import { Calendar } from "./Calendar";
+import { useExit } from "./motion";
 
 const T = {
   none: l("ไม่พบรายการ", "No matches", "没有匹配项"), pickDate: l("เลือกวันที่", "Choose a date", "选择日期"),
@@ -38,6 +39,7 @@ export function Autocomplete({ lang, label, options, value, onChange, required, 
   // null until the person types: the box keeps showing the current value while the list is open.
   const [query, setQuery] = useState<string | null>(null);
   const [at, setAt] = useState(0);
+  const { mounted, leaving } = useExit(open, 140);
   const selected = options.find((o) => o.value === value);
   const list = options.filter((o) => o.label.toLowerCase().includes((query ?? "").trim().toLowerCase()));
   const input = useRef<HTMLInputElement>(null);
@@ -66,8 +68,8 @@ export function Autocomplete({ lang, label, options, value, onChange, required, 
           {...stylex.props(s.input, s.combo, inline && s.small)}
         />
         <ChevronDown size={18} aria-hidden {...stylex.props(s.chevron, open && s.flip)} />
-        {open && (
-          <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, inline && s.floating)}>
+        {mounted && (
+          <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, inline && s.floating, leaving && s.leaving)}>
             {list.map((o, i) => (
               <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
                 <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} {...stylex.props(s.option, i === at && s.optionAt, o.value === value && s.optionOn)}>
@@ -124,6 +126,7 @@ export function DateTimeField({ lang, label, type, format, value, onChange, requ
   );
 }
 
+const popOut = stylex.keyframes({ to: { opacity: 0, transform: "translateY(-6px)" } });
 const s = stylex.create({
   field: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
   label: { fontSize: 14, fontWeight: 600 },
@@ -140,6 +143,7 @@ const s = stylex.create({
   optionOn: { fontWeight: 700 },
   trigger: { textAlign: "start" },
   pop: { borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", borderRadius: 14, backgroundColor: "var(--surface)", animation: "rise 180ms both" },
+  leaving: { animationName: popOut, animationDuration: "140ms", animationFillMode: "forwards", pointerEvents: "none" },
   list: { marginTop: 6, maxHeight: 220, overflowY: "auto", padding: 6, scrollMarginBottom: 96 },
   option: { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "start", minHeight: 40, paddingInline: 10, borderWidth: 0, borderRadius: 8, backgroundColor: { default: "transparent", ":hover": "color-mix(in srgb, var(--brand) 12%, transparent)" } },
   optionAt: { backgroundColor: "color-mix(in srgb, var(--brand) 16%, transparent)" },

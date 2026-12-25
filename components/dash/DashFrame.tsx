@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { createContext, useContext } from "react";
 import { ArrowLeft, RotateCcw, type LucideIcon } from "lucide-react";
+import { ask } from "@/components/Confirm";
 import { LANGS, LANG_LABEL, l, type Lang } from "@/lib/i18n";
 import { pathOf } from "@/lib/seo";
 import { getSite, type SiteId } from "@/lib/sites";
@@ -37,7 +38,7 @@ export function DashFrame({ lang, site, title, tabs, tab, onTab, onReset, ready,
             {!!t.badge && <span {...stylex.props(st.badge)}>{t.badge}</span>}
           </button>
         ))}
-        <button type="button" onClick={onReset} {...stylex.props(st.tab)}><RotateCcw size={16} aria-hidden />{T.reset[lang]}</button>
+        <button type="button" onClick={() => ask({ title: T.reset[lang], danger: true, run: onReset })} {...stylex.props(st.tab)}><RotateCcw size={16} aria-hidden />{T.reset[lang]}</button>
       </nav>
       <div key={tab} {...stylex.props(st.main)}>{ready ? children : <p role="status">{T.loading[lang]}</p>}</div>
     </div>

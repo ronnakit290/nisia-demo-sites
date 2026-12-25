@@ -23,11 +23,75 @@
    "hero.webp",
    "lounge-tea.webp"
   ],
-  "services": [],
-  "hotel": [],
+  "services": [
+   "banner.webp",
+   "dashboard-empty.webp",
+   "dashboard-head.webp",
+   "hero.webp",
+   "office-lounge.webp",
+   "sv-01-official.webp",
+   "sv-02-legal.webp",
+   "sv-03-technical.webp",
+   "sv-04-localization.webp",
+   "sv-05-advisory.webp",
+   "sv-06-interpretation.webp"
+  ],
+  "hotel": [
+   "banner.webp",
+   "dashboard-empty.webp",
+   "dashboard-head.webp",
+   "hero.webp",
+   "room-cedar-pavilion.webp",
+   "room-mist-canopy.webp",
+   "room-ridge-loft.webp",
+   "room-river-veranda.webp"
+  ],
   "property": [],
   "florist": [],
   "restaurant": []
  },
- "logos": []
+ "logos": {
+  "industrial": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ],
+  "clinic": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ],
+  "services": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ],
+  "hotel": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ],
+  "property": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ],
+  "florist": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ],
+  "restaurant": [
+   "favicon.ico",
+   "favicon-32.png",
+   "icon-180.png",
+   "icon-192.png"
+  ]
+ }
 }

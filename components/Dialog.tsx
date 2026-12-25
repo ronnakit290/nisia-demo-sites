@@ -3,6 +3,7 @@ import { CircleCheck, X } from "lucide-react";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { l, type Lang } from "@/lib/i18n";
+import { useExit } from "./motion";
 import { Button } from "./ui";
 
 const EVENT = "demo:dialog";
@@ -19,7 +20,13 @@ function write(key: string | null, mode: "push" | "replace") {
   window.history[mode === "push" ? "pushState" : "replaceState"](window.history.state, "", url);
   window.dispatchEvent(new Event(EVENT));
 }
-export const openDialog = (key: string) => write(key, "push");
+/** The control that opened the first dialog; focus returns to it when the last one closes. */
+let opener: HTMLElement | null = null;
+export function openDialog(key: string) {
+  const now = read();
+  if (!now) opener = document.activeElement as HTMLElement | null;
+  write(key, now ? "replace" : "push");
+}
 export const closeDialog = () => write(null, "replace");
 export const useDialogKey = () => useSyncExternalStore(subscribe, read, () => null);
 
@@ -30,25 +37,41 @@ const T = {
   done: l("รับคำขอแล้ว (ตัวอย่าง ไม่ได้ส่งข้อมูลจริง)", "Request received (demo: nothing was sent)", "已收到申请（示例，未实际发送）"),
 };
 
-/** Central dialog. Opens when the URL has ?dialog=<dialogKey>. */
-export function Dialog({ dialogKey, lang, title, children }: { dialogKey: string; lang: Lang; title: string; children: React.ReactNode }) {
+/**
+ * Central dialog. Opens when the URL has ?dialog=<dialogKey>. A native modal dialog, so focus stays inside.
+ * Centred on desktop, bottom sheet on phones; `drawer` slides in from the left.
+ */
+export function Dialog({ dialogKey, lang, title, children, drawer, head, footer }: {
+  dialogKey: string; lang: Lang; title: string; children: React.ReactNode; drawer?: boolean; head?: React.ReactNode; footer?: React.ReactNode;
+}) {
   const open = useDialogKey() === dialogKey;
+  const { mounted, leaving } = useExit(open, 220);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (open && !el.open) el.showModal();
-    if (!open && el.open) el.close();
+    if (!el || !open || el.open) return;
+    el.showModal();
+    // Start typing straight away with a mouse; on touch screens the keyboard would cover the sheet.
+    if (window.matchMedia("(pointer: fine)").matches) el.querySelector<HTMLElement>("[data-body] input:not([type=file]):not([role=combobox]), [data-body] textarea")?.focus();
   }, [open]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || mounted || !el.open) return;
+    el.close();
+    if (!read() && opener?.isConnected) opener.focus({ preventScroll: true });
+  }, [mounted]);
   return (
-    <dialog ref={ref} aria-label={title} onClose={() => { if (read() === dialogKey) closeDialog(); }} onClick={(e) => { if (e.target === ref.current) closeDialog(); }} {...stylex.props(s.dialog)}>
-      {open && (
-        <div {...stylex.props(s.body)}>
+    <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); closeDialog(); }} onClose={() => { if (read() === dialogKey) closeDialog(); }} onClick={(e) => { if (e.target === ref.current) closeDialog(); }}
+      {...stylex.props(s.dialog, drawer && s.drawer, leaving && s.leaving, leaving && drawer && s.drawerLeaving)}>
+      {mounted && (
+        <div {...stylex.props(s.inner, drawer && s.innerDrawer)}>
+          {!drawer && <span aria-hidden {...stylex.props(s.grip)} />}
           <div {...stylex.props(s.head)}>
-            <h2 {...stylex.props(s.title)}>{title}</h2>
-            <button type="button" aria-label={T.close[lang]} onClick={closeDialog} {...stylex.props(s.x)}><X size={18} aria-hidden /></button>
+            {head ?? <h2 {...stylex.props(s.title)}>{title}</h2>}
+            <button type="button" data-close aria-label={T.close[lang]} onClick={closeDialog} {...stylex.props(s.x)}><X size={18} aria-hidden /></button>
           </div>
-          {children}
+          <div data-body {...stylex.props(s.body)}>{children}</div>
+          {footer && <div {...stylex.props(s.foot)}>{footer}</div>}
         </div>
       )}
     </dialog>
@@ -110,10 +133,33 @@ function Steps({ lang, missing, summary, done, onConfirm, children }: { lang: La
 }
 
 const phone = "@media (max-width: 600px)";
+const popIn = stylex.keyframes({ from: { opacity: 0, transform: "scale(0.94) translateY(12px)" }, to: { opacity: 1, transform: "none" } });
+const popOut = stylex.keyframes({ to: { opacity: 0, transform: "scale(0.95) translateY(10px)" } });
+const sheetIn = stylex.keyframes({ from: { transform: "translateY(100%)" }, to: { transform: "none" } });
+const sheetOut = stylex.keyframes({ to: { transform: "translateY(100%)" } });
+const slideIn = stylex.keyframes({ from: { transform: "translateX(-100%)" }, to: { transform: "none" } });
+const slideOut = stylex.keyframes({ to: { transform: "translateX(-100%)" } });
+const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
+const fadeOut = stylex.keyframes({ to: { opacity: 0 } });
 const s = stylex.create({
-  dialog: { width: { default: "min(480px, 92vw)", [phone]: "100%" }, maxWidth: { default: "92vw", [phone]: "100%" }, maxHeight: { default: "86dvh", [phone]: "90dvh" }, padding: 0, borderWidth: 0, borderRadius: { default: 22, [phone]: "20px 20px 0 0" }, marginBottom: { default: "auto", [phone]: 0 }, paddingBottom: { default: 0, [phone]: "env(safe-area-inset-bottom, 0px)" }, backgroundColor: "var(--surface)", color: "var(--ink)", animation: "rise 260ms both", "::backdrop": { backgroundColor: "rgba(10,12,20,0.55)", backdropFilter: "blur(3px)" } },
-  body: { display: "flex", flexDirection: "column", gap: 14, padding: 20 },
-  head: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  dialog: {
+    width: { default: "min(480px, 92vw)", [phone]: "100%" }, maxWidth: { default: "92vw", [phone]: "100%" }, maxHeight: { default: "86dvh", [phone]: "90dvh" }, padding: 0, overflow: "hidden", borderWidth: 0,
+    borderRadius: { default: 22, [phone]: "20px 20px 0 0" }, marginBottom: { default: "auto", [phone]: 0 }, backgroundColor: "var(--surface)", color: "var(--ink)",
+    animationName: { default: popIn, [phone]: sheetIn }, animationDuration: { default: "300ms", [phone]: "350ms" }, animationTimingFunction: "cubic-bezier(0.2,0.8,0.2,1)",
+    "::backdrop": { backgroundColor: "rgba(10,12,20,0.55)", backdropFilter: "blur(3px)", animationName: fadeIn, animationDuration: "250ms" },
+  },
+  leaving: {
+    animationName: { default: popOut, [phone]: sheetOut }, animationDuration: "220ms", animationTimingFunction: "ease-in", animationFillMode: "forwards",
+    "::backdrop": { animationName: fadeOut, animationDuration: "220ms", animationFillMode: "forwards" },
+  },
+  drawer: { position: "fixed", insetBlock: 0, left: 0, right: "auto", margin: 0, width: "min(300px, 84vw)", maxWidth: "84vw", height: "100dvh", maxHeight: "100dvh", borderRadius: 0, animationName: slideIn, animationDuration: "350ms" },
+  drawerLeaving: { animationName: slideOut, animationDuration: "220ms" },
+  inner: { display: "flex", flexDirection: "column", maxHeight: { default: "86dvh", [phone]: "90dvh" } },
+  innerDrawer: { height: "100%", maxHeight: "100%" },
+  grip: { display: { default: "none", [phone]: "block" }, width: 40, height: 4, flexShrink: 0, borderRadius: 99, marginTop: 8, marginInline: "auto", backgroundColor: "var(--line)" },
+  head: { display: "flex", flexShrink: 0, justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: { default: 16, [phone]: 6 }, paddingBottom: 10, paddingInline: 20 },
+  body: { display: "flex", flexDirection: "column", gap: 14, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", paddingTop: 4, paddingBottom: "calc(20px + env(safe-area-inset-bottom, 0px))", paddingInline: 20 },
+  foot: { display: "flex", flexDirection: "column", gap: 8, flexShrink: 0, padding: 14, borderTopWidth: 1, borderTopStyle: "solid", borderTopColor: "var(--line)" },
   title: { fontSize: "1.25rem" },
   x: { width: 40, height: 40, flexShrink: 0, borderRadius: 99, borderWidth: 0, backgroundColor: "transparent" },
   tabs: { position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: "var(--line)" },

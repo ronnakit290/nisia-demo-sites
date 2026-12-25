@@ -252,7 +252,7 @@ export function FloristDashboard({ lang }: { lang: Lang }) {
                     </div>
                     <div {...stylex.props(s.todoBtns)}>
                       <ActionButton primary onClick={() => setSlip(o.id, "approved")}><Check size={14} aria-hidden />{FD_COPY.btnApproveSlip[lang]}</ActionButton>
-                      <ActionButton onClick={() => setTab("slips")}>{FD_COPY.btnOpenTab[lang]}</ActionButton>
+                      <ActionButton direct onClick={() => setTab("slips")}>{FD_COPY.btnOpenTab[lang]}</ActionButton>
                     </div>
                   </div>
                 ))}
