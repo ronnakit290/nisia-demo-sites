@@ -1,3 +1,4 @@
+import { BizDashboard } from "@/components/dash/BizDashboard";
 import { asLang, l } from "@/lib/i18n";
 import { siteMetadata } from "@/lib/seo";
 import { IndustrialDashboard } from "@/sites/industrial/dashboard/IndustrialDashboard";
@@ -7,5 +8,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
-  return <IndustrialDashboard lang={asLang((await params).lang)} />;
+  const lang = asLang((await params).lang);
+  return <BizDashboard lang={lang} site="industrial" board={<IndustrialDashboard lang={lang} />} />;
 }

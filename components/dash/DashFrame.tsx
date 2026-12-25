@@ -1,6 +1,7 @@
 "use client";
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
+import { createContext, useContext } from "react";
 import { ArrowLeft, RotateCcw, type LucideIcon } from "lucide-react";
 import { LANGS, LANG_LABEL, l, type Lang } from "@/lib/i18n";
 import { pathOf } from "@/lib/seo";
@@ -14,6 +15,9 @@ const T = {
 
 export type DashTab = { id: string; label: string; icon: LucideIcon; badge?: number };
 
+/** True when a dashboard is shown as one screen inside the business dashboard. */
+export const Embedded = createContext(false);
+
 /**
  * Frame of every dashboard: theme, title bar, language, reset, demo notice and internal menu.
  * `menu="side"` is a rail on desktop, `menu="top"` a tab row. Both scroll sideways on phones.
@@ -23,6 +27,21 @@ export function DashFrame({ lang, site, title, tabs, tab, onTab, onReset, ready,
   ready: boolean; menu?: "side" | "top"; children: React.ReactNode;
 }) {
   const s = getSite(site);
+  const embedded = useContext(Embedded);
+  if (embedded) return (
+    <div {...stylex.props(st.inner)}>
+      <nav aria-label={T.sections[lang]} {...stylex.props(st.tabs)}>
+        {tabs.map((t) => (
+          <button key={t.id} type="button" aria-current={t.id === tab ? "page" : undefined} onClick={() => onTab(t.id)} {...stylex.props(st.tab, t.id === tab && st.on)}>
+            <t.icon size={18} aria-hidden />{t.label}
+            {!!t.badge && <span {...stylex.props(st.badge)}>{t.badge}</span>}
+          </button>
+        ))}
+        <button type="button" onClick={onReset} {...stylex.props(st.tab)}><RotateCcw size={16} aria-hidden />{T.reset[lang]}</button>
+      </nav>
+      <div key={tab} {...stylex.props(st.main)}>{ready ? children : <p role="status">{T.loading[lang]}</p>}</div>
+    </div>
+  );
   return (
     <div {...stylex.props(st.root)}>
       <style>{`:root{${Object.entries(s.colors).map(([k, v]) => `--${k}:${v}`).join(";")}}`}</style>
@@ -72,6 +91,7 @@ const st = stylex.create({
   tabs: { display: "flex", gap: 6, overflowX: "auto", paddingBlock: 2 },
   tabsSide: { flexDirection: { default: "row", [wide]: "column" }, position: { default: "static", [wide]: "sticky" }, top: 16 },
   tab: { display: "inline-flex", alignItems: "center", gap: 8, flexShrink: 0, minHeight: 42, paddingInline: 14, borderRadius: 12, borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "var(--surface)", fontSize: 14, fontWeight: 600, transition: "background-color 200ms, transform 150ms", transform: { default: "none", ":active": "scale(0.96)" } },
+  inner: { display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)", minWidth: 0 },
   badge: { minWidth: 20, paddingInline: 5, borderRadius: 99, fontSize: 12, lineHeight: "20px", backgroundColor: "var(--accent)", color: "#111", marginInlineStart: "auto" },
   main: { minWidth: 0, display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)", alignContent: "start", animation: "rise 320ms both" },
 });
