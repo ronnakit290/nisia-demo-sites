@@ -27,6 +27,12 @@
   @media (pointer: coarse) { input, textarea { font-size: max(16px, 1em) !important; } }
 }
 
+/* tooltip for icon-only links in the navbar */
+.tip { position: relative; }
+.tip::after { content: attr(data-tip); display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 8px; background: #111; color: #fff; font-size: 12px; font-weight: 400; white-space: nowrap; pointer-events: none; z-index: 1; }
+.tip:hover::after, .tip:focus-visible::after { display: block; animation: fade 150ms both; }
+@media (min-width: 701px) { .tip-narrow:hover::after, .tip-narrow:focus-visible::after { display: none; } }
+
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @property --sweep { syntax: "<number>"; inherits: false; initial-value: 1; }
 @keyframes sweep { from { --sweep: 0; } to { --sweep: 1; } }

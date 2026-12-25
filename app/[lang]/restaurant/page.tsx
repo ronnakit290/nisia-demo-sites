@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   const signatures = REST_DISHES.filter((d) => d.signature);
 
   return (
-    <SiteShell lang={lang} site="restaurant" page="">
+    <SiteShell lang={lang} site="restaurant" page="" nav={restaurantNav(lang)}>
       <JsonLd data={restaurantBaseJsonLd(lang, "")} />
 
       <section {...stylex.props(s.hero)}>

@@ -1,7 +1,7 @@
 import { Hero3D } from "@/components/hero3d/Hero3D";
 import * as stylex from "@stylexjs/stylex";
 import { asLang } from "@/lib/i18n";
-import { BASE_URL, pathOf, siteMetadata } from "@/lib/seo";
+import { CANONICAL_ELSEWHERE, siteMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/sites";
 import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const lang = asLang((await params).lang);
   const site = getSite("property");
-  const jsonLd = buildPropertyJsonLd(lang, site.name[lang], site.summary[lang], `${BASE_URL}${pathOf(lang, "property")}`);
+  const jsonLd = buildPropertyJsonLd(lang, site.name[lang], site.summary[lang], CANONICAL_ELSEWHERE.property![lang]);
 
   const totalCount = PROPERTIES.length;
   const homeCount = PROPERTIES.filter((p) => p.type === "house" || p.type === "townhouse").length;

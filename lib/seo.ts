@@ -6,6 +6,11 @@ import { icons } from "./dash/assets";
 export const BASE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 export const pathOf = (lang: Lang, ...parts: string[]) => "/" + [lang, ...parts].filter(Boolean).join("/") + "/";
 
+/** Demo pages that repeat a real site: search engines are pointed there instead. */
+export const CANONICAL_ELSEWHERE: Partial<Record<SiteId, Record<Lang, string>>> = {
+  property: { th: "https://app-property.nisiastudio.com/", en: "https://app-property.nisiastudio.com/en", zh: "https://app-property.nisiastudio.com/zh" },
+};
+
 export function pageMetadata(langParam: string, parts: string[], title: L, description: L): Metadata {
   const lang = asLang(langParam);
   const url = pathOf(lang, ...parts);
@@ -27,8 +32,10 @@ export function siteMetadata(langParam: string, id: SiteId, page = "", title?: L
     en: `${title ? title.en + " | " : ""}${s.name.en} (Demo)`,
     zh: `${title ? title.zh + " | " : ""}${s.name.zh}（示例）`,
   };
-  return { ...pageMetadata(langParam, [id, page], t, s.summary), icons: icons(id) };
+  const meta = { ...pageMetadata(langParam, [id, page], t, s.summary), icons: icons(id) };
+  const real = page === "" ? CANONICAL_ELSEWHERE[id]?.[asLang(langParam)] : undefined;
+  return real ? { ...meta, alternates: { canonical: real }, openGraph: { ...meta.openGraph, url: real } } : meta;
 }
 
 export const sitemapPaths = (sites: { id: string; pages: string[] }[]) =>
-  LANGS.flatMap((lang) => [pathOf(lang), ...sites.flatMap((s) => s.pages.map((p) => pathOf(lang, s.id, p)))]);
+  LANGS.flatMap((lang) => [pathOf(lang), ...sites.filter((s) => !(s.id in CANONICAL_ELSEWHERE)).flatMap((s) => s.pages.map((p) => pathOf(lang, s.id, p)))]);
