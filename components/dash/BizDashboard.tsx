@@ -340,12 +340,38 @@ function Rail({ label, brand, groups, screen, off, icons, back, reset }: {
   );
 }
 
-/** Sticky top menu: core screens in a row, everything else in the drawer. */
+/** Sticky top menu: the core screens that fit in full, plus the current one; everything else is in the drawer. */
 function TopNav({ label, brand, groups, screen, more }: { label: string; brand: React.ReactNode; groups: Groups; screen: string; more: string }) {
+  const row = useRef<HTMLDivElement>(null);
+  // Never show half a label: hide every item that does not fit (the drawer lists all of them).
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const fit = () => {
+      const items = [...el.children] as HTMLElement[];
+      items.forEach((b) => { b.style.display = ""; });
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const widths = items.map((b) => b.getBoundingClientRect().width + gap);
+      const current = items.findIndex((b) => b.dataset.screen === screen);
+      let room = el.clientWidth + gap - (current < 0 ? 0 : widths[current]);
+      let full = false;
+      items.forEach((b, n) => {
+        if (n === current) return;
+        full ||= widths[n] > room;
+        if (full) b.style.display = "none";
+        else room -= widths[n];
+      });
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => watch.disconnect();
+  });
   return (
     <nav aria-label={label} {...stylex.props(st.topnav)}>
       {brand}
-      <div {...stylex.props(st.topItems)}>
+      <div ref={row} data-top-items {...stylex.props(st.topItems)}>
         {groups[0].items.map((i) => (
           <button key={i.id} type="button" data-screen={i.id} aria-current={i.id === screen ? "page" : undefined} onClick={() => go(i.id)} {...stylex.props(st.topItem, i.id === screen && st.topActive)}><i.icon size={16} aria-hidden />{i.label}</button>
         ))}
@@ -467,7 +493,7 @@ const st = stylex.create({
   enter: (delay: string) => ({ animationName: rise, animationDuration: "420ms", animationDelay: delay, animationFillMode: "backwards" }),
   pill: (transform: string, height: number) => ({ position: "absolute", top: 0, insetInline: 0, height, transform, borderRadius: "var(--radius-sm)", backgroundColor: "var(--brand)", transition: "transform 350ms cubic-bezier(0.3,0.8,0.3,1), height 350ms" }),
   topnav: { display: { default: "none", [wide]: "flex" }, position: "sticky", top: 0, zIndex: 20, height: 62, alignItems: "center", gap: 14, paddingInline: 20, backgroundColor: "var(--navBg)", color: "var(--navInk)", borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: "var(--line)" },
-  topItems: { display: "flex", flex: "1 1 0", minWidth: 0, gap: 4, overflowX: "auto", scrollbarWidth: "none" },
+  topItems: { display: "flex", flex: "1 1 0", minWidth: 0, gap: 4, overflow: "hidden" },
   topItem: { display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0, minHeight: 40, paddingInline: 12, fontSize: 14, color: "inherit", backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 3, borderStyle: "solid", borderColor: "transparent", borderRadius: "var(--radius-sm)", transition: "border-color 250ms, background-color 250ms" },
   topActive: { borderBottomColor: "var(--brand)", backgroundColor: "color-mix(in srgb, var(--brand) 12%, transparent)", fontWeight: 700 },
   group: { display: "flex", flexDirection: "column", flexShrink: 0, gap: 2, marginBottom: 12 },
