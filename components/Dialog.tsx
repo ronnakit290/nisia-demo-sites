@@ -109,8 +109,9 @@ function Steps({ lang, missing, summary, done, onConfirm, children }: { lang: La
   );
 }
 
+const phone = "@media (max-width: 600px)";
 const s = stylex.create({
-  dialog: { width: "min(560px, calc(100vw - 20px))", maxHeight: "min(720px, calc(100dvh - 20px))", padding: 0, borderWidth: 0, borderRadius: 22, backgroundColor: "var(--surface)", color: "var(--ink)", animation: "rise 260ms both", "::backdrop": { backgroundColor: "rgba(10,12,20,0.55)", backdropFilter: "blur(3px)" } },
+  dialog: { width: { default: "min(480px, 92vw)", [phone]: "100%" }, maxWidth: { default: "92vw", [phone]: "100%" }, maxHeight: { default: "86dvh", [phone]: "90dvh" }, padding: 0, borderWidth: 0, borderRadius: { default: 22, [phone]: "20px 20px 0 0" }, marginBottom: { default: "auto", [phone]: 0 }, paddingBottom: { default: 0, [phone]: "env(safe-area-inset-bottom, 0px)" }, backgroundColor: "var(--surface)", color: "var(--ink)", animation: "rise 260ms both", "::backdrop": { backgroundColor: "rgba(10,12,20,0.55)", backdropFilter: "blur(3px)" } },
   body: { display: "flex", flexDirection: "column", gap: 14, padding: 20 },
   head: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 },
   title: { fontSize: "1.25rem" },

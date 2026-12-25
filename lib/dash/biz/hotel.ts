@@ -9,6 +9,14 @@ const rooms = [t("ห้อง 101|Room 101|101房"), t("ห้อง 102|Room 1
 const room = () => ({ key: "room", type: "select" as const, label: t("ห้อง|Room|房间"), options: rooms });
 const [r1, r2, r3] = ["ห้อง 101|Room 101|101房", "ห้อง 102|Room 102|102房", "ห้อง 201|Room 201|201房"];
 
+/** 5 floors of 8 rooms. Status: 0 ready, 1 occupied, 2 to clean. */
+const ROOM_MAP = ["11110111", "11211011", "11111121", "10111111", "11110111"];
+const TYPES: [string, string][] = [["เตียงคู่วิวสวน|Garden double|花园双床房", "1400"], ["เตียงใหญ่|King|大床房", "1600"], ["ครอบครัว|Family|家庭房", "2400"]];
+const roomSeed: [number, string, string, string][] = ROOM_MAP.flatMap((floor, f) => [...floor].map((s, i): [number, string, string, string] => {
+  const n = `${f + 1}0${i + 1}`;
+  return [Number(s), `ห้อง ${n}|Room ${n}|${n}房`, ...TYPES[i < 4 ? 0 : i < 7 ? 1 : 2]];
+}));
+
 export const hotel: Business = {
   footer: ["overview", "bookings", "rooms", "calendar"],
   roles: [
@@ -23,7 +31,7 @@ export const hotel: Business = {
       [[0, G2, r2, "@1", "@3"], [1, G1, r1, "@0", "@2"]]),
     m("core", "rooms|door", "สถานะห้องพัก|Room status|房态", "ห้องพร้อมขาย มีแขก หรือต้องทำความสะอาด|Ready, occupied or needs cleaning|可售、在住或待清扫",
       ["name:text:ห้อง|Room|房间", "type:text:ประเภท|Type|房型", "price:money:ราคาต่อคืน|Nightly rate|每晚房价"], [{ label: t("พร้อมขาย|Ready|可售"), tone: "good" }, { label: t("มีแขกพัก|Occupied|在住"), tone: "info" }, { label: t("รอทำความสะอาด|Needs cleaning|待清扫"), tone: "warn" }],
-      [[1, r1, "เตียงคู่วิวสวน|Garden double|花园双床房", "1400"], [0, r2, "เตียงใหญ่|King|大床房", "1600"], [2, r3, "ครอบครัว|Family|家庭房", "2400"]]),
+      roomSeed),
     m("core", "channels|globe", "ช่องทางจอง|Booking channels|渠道管理", "สถานะการซิงก์ห้องว่าง ตัวอย่างนี้ไม่ได้เชื่อมจริง|Availability sync status; no real channel is connected|房态同步状态，演示未连接真实渠道",
       ["channel:text:ช่องทาง|Channel|渠道", "open:number:ห้องที่เปิดขาย|Rooms open|开放房数"], flow.check,
       [[1, "เว็บจองตรง|Direct website|官网直订", "3"], [0, "ตัวแทนจองออนไลน์ A|Online agent A|在线代理A", "2"]]),

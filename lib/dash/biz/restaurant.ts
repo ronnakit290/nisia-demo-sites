@@ -7,7 +7,7 @@ const C2 = "คุณแพร (สมมติ)|Prae (fictional)|Prae（虚构�
 const D1 = "ต้มยำกุ้ง|Tom yum prawns|冬阴功虾汤";
 const D2 = "ผัดกะเพราไก่|Basil chicken|打抛鸡";
 const dish = () => ({ key: "dish", type: "ref" as const, ref: "menu", label: t("เมนู|Dish|菜品") });
-const tables = [t("โต๊ะ 1|Table 1|1号桌"), t("โต๊ะ 4|Table 4|4号桌"), t("โต๊ะ 7|Table 7|7号桌")];
+const tables = Array.from({ length: 10 }, (_, i) => t(`โต๊ะ ${i + 1}|Table ${i + 1}|${i + 1}号桌`));
 const table = () => ({ key: "table", type: "select" as const, label: t("โต๊ะ|Table|桌号"), options: tables });
 const [t1, t4] = ["โต๊ะ 1|Table 1|1号桌", "โต๊ะ 4|Table 4|4号桌"];
 

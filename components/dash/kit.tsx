@@ -1,5 +1,6 @@
 "use client";
 import * as stylex from "@stylexjs/stylex";
+import { Check, CircleAlert, Clock, LoaderCircle, Minus } from "lucide-react";
 
 /** Small building blocks. Each dashboard composes its own screens from these plus its own StyleX. */
 export type Tone = "good" | "warn" | "bad" | "info" | "plain";
@@ -30,8 +31,12 @@ export function Panel({ title, note, action, children }: { title: string; note?:
   );
 }
 
+const PILL_ICONS = { good: Check, warn: Clock, bad: CircleAlert, info: LoaderCircle, plain: Minus };
+
+/** Status always shows an icon and a word, so colour is never the only signal. */
 export function Pill({ tone = "plain", children }: { tone?: Tone; children: React.ReactNode }) {
-  return <span {...stylex.props(s.pill, fill[tone])}>{children}</span>;
+  const Icon = PILL_ICONS[tone];
+  return <span {...stylex.props(s.pill, fill[tone])}><Icon size={13} aria-hidden />{children}</span>;
 }
 
 export function ActionButton({ primary, ...props }: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & { primary?: boolean }) {
@@ -71,11 +76,11 @@ export function Columns({ label, rows, format = String }: { label: string; rows:
 
 const s = stylex.create({
   stats: { display: "grid", gap: 10, gridTemplateColumns: { default: "repeat(2, minmax(0, 1fr))", "@media (min-width: 900px)": "repeat(auto-fit, minmax(180px, 1fr))" } },
-  stat: { display: "flex", flexDirection: "column", gap: 2, padding: 14, borderRadius: 16, backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", borderTopWidth: 4, minWidth: 0 },
+  stat: { display: "flex", flexDirection: "column", gap: 2, padding: 14, borderRadius: "var(--radius, 16px)", backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", borderTopWidth: 4, minWidth: 0 },
   statLabel: { display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--muted)" },
   statValue: { fontSize: 24, lineHeight: 1.25, animation: "fade 400ms both", overflowWrap: "anywhere" },
   note: { fontSize: 13, color: "var(--muted)" },
-  panel: { display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)", alignContent: "start", padding: 16, borderRadius: 18, backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", minWidth: 0 },
+  panel: { display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)", alignContent: "start", padding: 16, borderRadius: "var(--radius, 18px)", backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", minWidth: 0 },
   panelHead: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
   h2: { fontSize: 16 },
   pill: { display: "inline-flex", alignItems: "center", gap: 4, paddingInline: 10, borderRadius: 99, fontSize: 12, fontWeight: 600, lineHeight: "22px", whiteSpace: "nowrap" },
@@ -95,9 +100,11 @@ const s = stylex.create({
   colLabel: { fontSize: 11, color: "var(--muted)", whiteSpace: "nowrap" },
 });
 const fill = stylex.create({
-  good: { backgroundColor: "#d8f3e3", color: "#14532d" }, warn: { backgroundColor: "#fdecc0", color: "#6b4300" },
-  bad: { backgroundColor: "#fbdada", color: "#8a1c1c" }, info: { backgroundColor: "#dbe8fd", color: "#173e86" },
-  plain: { backgroundColor: "color-mix(in srgb, var(--muted) 18%, transparent)", color: "var(--ink)" },
+  good: { color: "var(--ok, #0b6b42)", backgroundColor: "color-mix(in srgb, var(--ok, #0b6b42) 13%, var(--surface))" },
+  warn: { color: "var(--warn, #8a5200)", backgroundColor: "color-mix(in srgb, var(--warn, #8a5200) 13%, var(--surface))" },
+  bad: { color: "var(--bad, #b3261e)", backgroundColor: "color-mix(in srgb, var(--bad, #b3261e) 13%, var(--surface))" },
+  info: { color: "var(--info, #1b55c4)", backgroundColor: "color-mix(in srgb, var(--info, #1b55c4) 13%, var(--surface))" },
+  plain: { color: "var(--idle, #565f6e)", backgroundColor: "color-mix(in srgb, var(--idle, #565f6e) 13%, var(--surface))" },
 });
-const edge = stylex.create({ good: { borderTopColor: "#1f9d57" }, warn: { borderTopColor: "#d99000" }, bad: { borderTopColor: "#d13b3b" }, info: { borderTopColor: "#2f6fe0" }, plain: { borderTopColor: "var(--line)" } });
-const solid = stylex.create({ good: { backgroundColor: "#1f9d57" }, warn: { backgroundColor: "#d99000" }, bad: { backgroundColor: "#d13b3b" }, info: { backgroundColor: "#2f6fe0" }, plain: { backgroundColor: "var(--muted)" } });
+const edge = stylex.create({ good: { borderTopColor: "var(--ok, #0b6b42)" }, warn: { borderTopColor: "var(--warn, #8a5200)" }, bad: { borderTopColor: "var(--bad, #b3261e)" }, info: { borderTopColor: "var(--info, #1b55c4)" }, plain: { borderTopColor: "var(--line)" } });
+const solid = stylex.create({ good: { backgroundColor: "var(--ok, #0b6b42)" }, warn: { backgroundColor: "var(--warn, #8a5200)" }, bad: { backgroundColor: "var(--bad, #b3261e)" }, info: { backgroundColor: "var(--info, #1b55c4)" }, plain: { backgroundColor: "var(--idle, #565f6e)" } });

@@ -1,0 +1,33 @@
+{
+ "images": {
+  "industrial": [
+   "banner.webp",
+   "cat-electrical-plc.webp",
+   "dashboard-empty.webp",
+   "dashboard-head.webp",
+   "hero.webp",
+   "prj-1-conveyor.webp",
+   "prj-2-cooling.webp",
+   "prj-3-dust.webp"
+  ],
+  "clinic": [
+   "banner.webp",
+   "cl-01-assessment.webp",
+   "cl-02-hydration.webp",
+   "cl-03-calming.webp",
+   "cl-04-led.webp",
+   "cl-05-energy.webp",
+   "cl-06-body.webp",
+   "dashboard-empty.webp",
+   "dashboard-head.webp",
+   "hero.webp",
+   "lounge-tea.webp"
+  ],
+  "services": [],
+  "hotel": [],
+  "property": [],
+  "florist": [],
+  "restaurant": []
+ },
+ "logos": []
+}

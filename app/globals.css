@@ -37,3 +37,7 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* printing a dashboard: keep the records, drop the menus */
+@media print {
+  nav, header, dialog { display: none !important; }
+}
