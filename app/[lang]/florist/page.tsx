@@ -67,10 +67,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <li {...stylex.props(s.promise)}><Ribbon size={18} aria-hidden /> {FLORIST_COPY.badgeRibbon[lang]}</li>
             </ul>
           </div>
-          <div className="rise" {...stylex.props(s.archWrap)}>
-            <div {...stylex.props(s.archFrame)}>
-              <Photo src={image("florist", "hero")} alt={SCENE_ALT.florist.hero[lang]} w={1280} h={720} eager round />
-            </div>
+          <div className="rise">
+            <Photo src={image("florist", "hero")} alt={SCENE_ALT.florist.hero[lang]} w={1280} h={720} eager round />
           </div>
         </div>
       </section>
@@ -168,13 +166,6 @@ const s = stylex.create({
     paddingBlock: 6, paddingInline: 12, borderRadius: 999,
     backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)",
     fontSize: 13, fontWeight: 600,
-  },
-  archWrap: { display: "flex", justifyContent: "center" },
-  archFrame: {
-    width: "min(360px, 86vw)", aspectRatio: "420 / 500",
-    padding: 12, borderRadius: "220px 220px 32px 32px",
-    backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)",
-    boxShadow: "0 24px 60px rgba(91,63,140,0.14)",
   },
   stepCard: {
     height: "100%", padding: 24, borderRadius: 24,
