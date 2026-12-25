@@ -48,7 +48,7 @@ function Hero({ p, title, note, action, look }: { p: HomeProps; title: string; n
         {p.can(action.module) && <button type="button" data-home-add onClick={() => p.add(action.module)} {...stylex.props(s.primary)}><Plus size={17} aria-hidden />{action.label}</button>}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt={title} width={1600} height={560} fetchPriority="high" {...stylex.props(s.heroImg, look === "banner" && s.heroImgBehind, look === "soft" && s.heroArch)} />}
+      {src && <img src={src} alt={title} width={1600} height={560} fetchPriority="high" {...stylex.props(s.heroImg, look === "soft" && s.heroArch)} />}
     </section>
   );
 }
@@ -476,7 +476,7 @@ const s = stylex.create({
   hazard: { height: 6, backgroundImage: "repeating-linear-gradient(135deg, var(--accent) 0 10px, #111 10px 20px)" },
   hero: { position: "relative", overflow: "hidden", display: "grid", gridTemplateColumns: { default: "minmax(0, 1fr)", [wide]: "minmax(0, 1fr) minmax(0, 46%)" }, alignItems: "stretch", borderRadius: "var(--radius)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "var(--surface)" },
   heroSolo: { gridTemplateColumns: "minmax(0, 1fr)" },
-  heroBanner: { gridTemplateColumns: "minmax(0, 1fr)", minHeight: 210, backgroundColor: "#14213d", color: "#fff", borderColor: "#14213d" },
+  heroBanner: { minHeight: 210, backgroundColor: "#14213d", color: "#fff", borderColor: "#14213d" },
   heroSoft: { backgroundImage: "linear-gradient(120deg, color-mix(in srgb, var(--brand) 18%, var(--surface)), var(--surface))" },
   heroDark: { backgroundImage: "linear-gradient(120deg, #4a1510, #221c16)", color: "#f6eee3" },
   heroBar: { borderInlineStartWidth: 6, borderInlineStartColor: "var(--brand)" },
@@ -484,7 +484,6 @@ const s = stylex.create({
   heroTitle: { fontSize: "clamp(1.25rem, 2.4vw, 1.9rem)", textWrap: "balance" },
   heroNote: { fontSize: 14, opacity: 0.85 },
   heroImg: { display: "block", width: "100%", height: "100%", maxHeight: { default: 180, [wide]: 250 }, objectFit: "cover", order: { default: -1, [wide]: 0 } },
-  heroImgBehind: { position: "absolute", inset: 0, maxHeight: "none", opacity: 0.38, order: 0 },
   heroArch: { borderStartStartRadius: { default: 0, [wide]: 120 } },
   primary: { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, paddingInline: 18, borderWidth: 0, borderRadius: "var(--radius-sm)", backgroundColor: "var(--brand)", color: "var(--brandInk)", fontWeight: 700, transform: { default: "none", ":active": "scale(0.96)" }, transition: "transform 150ms" },
   box: { display: "grid", minWidth: 0 },
