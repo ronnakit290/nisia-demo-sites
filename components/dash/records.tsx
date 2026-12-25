@@ -431,7 +431,7 @@ export function Records({ site, lang, m, rows, setRows }: Ctx & { site: SiteId; 
           <input type="search" aria-label={R.search[lang]} placeholder={R.search[lang]} value={query} onChange={(e) => setQuery(e.target.value)} {...stylex.props(s.search)} />
         </div>
         <div {...stylex.props(s.filter)}>
-          <Autocomplete floating lang={lang} label={R.status[lang]} value={status} onChange={setStatus} options={[{ value: "all", label: R.all[lang] }, ...m.statuses.map((x, i) => ({ value: String(i), label: x.label[lang] }))]} />
+          <Autocomplete lang={lang} label={R.status[lang]} value={status} onChange={setStatus} options={[{ value: "all", label: R.all[lang] }, ...m.statuses.map((x, i) => ({ value: String(i), label: x.label[lang] }))]} />
         </div>
         {addButton}
       </div>

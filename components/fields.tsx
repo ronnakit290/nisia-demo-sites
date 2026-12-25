@@ -2,9 +2,11 @@
 import * as stylex from "@stylexjs/stylex";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { l, type Lang } from "@/lib/i18n";
 import { DEFAULT_FORMAT, formatDateTime, pad, type DateTimeType } from "@/lib/datetime";
 import { Calendar } from "./Calendar";
+import { Floating } from "./Floating";
 import { useExit } from "./motion";
 
 const T = {
@@ -28,13 +30,15 @@ export function TextField({ label, value, onChange, required, multiline, inputMo
 
 export type Option = { value: string; label: string };
 
-/** Searchable select. Use this instead of the native select element. */
-export function Autocomplete({ lang, label, options, value, onChange, required, placeholder, inline, floating }: {
+/**
+ * Searchable select. Use this instead of the native select element. The list always floats (see Floating), so opening
+ * it never moves the page. Opening highlights nothing: the value stays as it is until the first keystroke, which
+ * empties the box (the value becomes a hint) so that typing replaces it. Leaving it empty or Escape keeps the value.
+ */
+export function Autocomplete({ lang, label, options, value, onChange, required, placeholder, inline }: {
   lang: Lang; label: string; options: Option[]; value: string; onChange: (v: string) => void; required?: boolean; placeholder?: string;
-  /** Toolbar layout: label beside the box and a list that floats over the page. */
+  /** Toolbar layout: label beside the box. */
   inline?: boolean;
-  /** The list floats over the page so that opening it does not move the controls beside it. */
-  floating?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -44,26 +48,37 @@ export function Autocomplete({ lang, label, options, value, onChange, required, 
   const { mounted, leaving } = useExit(open, 140);
   const selected = options.find((o) => o.value === value);
   const list = options.filter((o) => o.label.toLowerCase().includes((query ?? "").trim().toLowerCase()));
-  const input = useRef<HTMLInputElement>(null);
-  // Keep the label selected after closing so that typing replaces it instead of appending to it.
-  const show = () => { setOpen(true); setAt(Math.max(0, options.findIndex((o) => o.value === value))); requestAnimationFrame(() => input.current?.select()); };
-  const close = () => { setOpen(false); setQuery(null); requestAnimationFrame(() => input.current?.select()); };
+  const control = useRef<HTMLDivElement>(null);
+  const show = () => { setOpen(true); setAt(Math.max(0, options.findIndex((o) => o.value === value))); };
+  const close = () => { setOpen(false); setQuery(null); };
   const pick = (o: Option) => { onChange(o.value); close(); };
+  /** Empties the box before the first typed or pasted text lands, so it replaces the value and never appends. */
+  const openForTyping = () => { if (!open || query === null) flushSync(() => { if (!open) show(); setQuery(""); }); };
   useEffect(() => {
     if (open) (document.getElementById(`${id}-${at}`) ?? document.getElementById(`${id}-list`))?.scrollIntoView({ block: "nearest" });
   }, [open, at, id]);
   return (
-    <div {...stylex.props(s.field, inline && s.inline)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQuery(null); } }}>
+    <div {...stylex.props(s.field, inline && s.inline)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
       <label htmlFor={id} {...stylex.props(s.label, inline && s.nowrap)}>{label}{required && " *"}</label>
       <div {...stylex.props(s.box)}>
         {/* The arrow is placed against the input only, never against the list below it. */}
-        <div {...stylex.props(s.control)}>
+        <div ref={control} {...stylex.props(s.control)}>
           <input
-            ref={input} id={id} role="combobox" aria-activedescendant={open && list[at] ? `${id}-${at}` : undefined} aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off"
-            value={query ?? selected?.label ?? ""} placeholder={placeholder}
-            onFocus={show} onClick={() => { if (!open) show(); }}
-            onChange={(e) => { setQuery(e.target.value); setOpen(true); setAt(0); }}
+            id={id} role="combobox" aria-activedescendant={open && list[at] ? `${id}-${at}` : undefined} aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off"
+            value={query ?? selected?.label ?? ""} placeholder={query === "" ? selected?.label ?? placeholder : placeholder}
+            onFocus={show} onClick={() => { if (!open) show(); }} onPaste={openForTyping}
+            onChange={(e) => {
+              // Input that arrives without a key press (voice, autofill) is appended to the value: keep only the new part.
+              const text = e.target.value;
+              const old = selected?.label ?? "";
+              setQuery(query === null && old && text.startsWith(old) ? text.slice(old.length) : text); setOpen(true); setAt(0);
+            }}
             onKeyDown={(e) => {
+              // 229 is how phone keyboards and input methods report typing.
+              if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === "Backspace" || e.nativeEvent.keyCode === 229)) {
+                if (query === null && e.key === "Backspace") e.preventDefault();
+                openForTyping();
+              }
               if (e.key === "ArrowDown") { e.preventDefault(); if (open) setAt(Math.max(0, Math.min(at + 1, list.length - 1))); else show(); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
               else if (e.key === "Enter" && open && list[at]) { e.preventDefault(); pick(list[at]); }
@@ -74,16 +89,18 @@ export function Autocomplete({ lang, label, options, value, onChange, required, 
           <ChevronDown size={18} aria-hidden {...stylex.props(s.chevron, open && s.flip)} />
         </div>
         {mounted && (
-          <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, (inline || floating) && s.floating, leaving && s.leaving)}>
-            {list.map((o, i) => (
-              <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
-                <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} {...stylex.props(s.option, i === at && s.optionAt, o.value === value && s.optionOn)}>
-                  <span>{o.label}</span>{o.value === value && <Check size={16} aria-hidden />}
-                </button>
-              </li>
-            ))}
-            {!list.length && <li {...stylex.props(s.none)}>{T.none[lang]}</li>}
-          </ul>
+          <Floating anchor={control} maxHeight={232} leaving={leaving}>
+            <ul id={`${id}-list`} role="listbox" aria-label={label} {...stylex.props(s.list)}>
+              {list.map((o, i) => (
+                <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
+                  <button type="button" tabIndex={-1} onClick={() => pick(o)} {...stylex.props(s.option, i === at && s.optionAt, o.value === value && s.optionOn)}>
+                    <span>{o.label}</span>{o.value === value && <Check size={16} aria-hidden />}
+                  </button>
+                </li>
+              ))}
+              {!list.length && <li {...stylex.props(s.none)}>{T.none[lang]}</li>}
+            </ul>
+          </Floating>
         )}
       </div>
     </div>
@@ -103,15 +120,26 @@ export function DateTimeField({ lang, label, type, format, value, onChange, requ
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
+  }, [open]);
   const [date, time] = type === "time" ? ["", value] : [value.slice(0, 10), value.slice(11)];
   const shown = formatDateTime(value, format ?? DEFAULT_FORMAT[type][lang]);
   const empty = type === "date" ? T.pickDate[lang] : type === "time" ? T.pickTime[lang] : T.pickBoth[lang];
   return (
-    <div {...stylex.props(s.field)} onKeyDown={(e) => { if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); } }}>
+    <div ref={root} {...stylex.props(s.field)}
+      onKeyDown={(e) => { if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); trigger.current?.focus(); } }}
+      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <span id={id} {...stylex.props(s.label)}>{label}{required && " *"}</span>
-      <button type="button" aria-labelledby={id} aria-expanded={open} onClick={() => setOpen(!open)} {...stylex.props(s.input, s.trigger)}>{shown || empty}</button>
+      <button ref={trigger} type="button" data-date-trigger aria-labelledby={id} aria-expanded={open} onClick={() => setOpen(!open)} {...stylex.props(s.input, s.trigger)}>{shown || empty}</button>
       {open && (
-        <div {...stylex.props(s.pop, s.panel)}>
+        <Floating anchor={trigger} maxHeight={520} minWidth={300} role="group">
+          <div {...stylex.props(s.panel)}>
           {type !== "time" && (
             <Calendar lang={lang} value={date} min={min} isDisabled={isDisabled} onSelect={(d) => {
               if (type === "date") { onChange(d); setOpen(false); }
@@ -125,13 +153,13 @@ export function DateTimeField({ lang, label, type, format, value, onChange, requ
               ))}
             </div>
           )}
-        </div>
+          </div>
+        </Floating>
       )}
     </div>
   );
 }
 
-const popOut = stylex.keyframes({ to: { opacity: 0, transform: "translateY(-6px)" } });
 const s = stylex.create({
   field: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
   label: { fontSize: 14, fontWeight: 600 },
@@ -145,12 +173,9 @@ const s = stylex.create({
   nowrap: { whiteSpace: "nowrap" },
   chevron: { position: "absolute", insetInlineEnd: 12, top: "50%", marginTop: -9, color: "var(--muted)", pointerEvents: "none", transition: "transform 200ms" },
   flip: { transform: "rotate(180deg)" },
-  floating: { position: "absolute", top: "100%", insetInline: 0, zIndex: 40, boxShadow: "0 12px 32px rgba(0,0,0,0.16)" },
   optionOn: { fontWeight: 700 },
   trigger: { textAlign: "start" },
-  pop: { borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", borderRadius: 14, backgroundColor: "var(--surface)", animation: "rise 180ms both" },
-  leaving: { animationName: popOut, animationDuration: "140ms", animationFillMode: "forwards", pointerEvents: "none" },
-  list: { marginTop: 6, maxHeight: 220, overflowY: "auto", padding: 6, scrollMarginBottom: 96 },
+  list: { padding: 6 },
   option: { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "start", minHeight: 40, paddingInline: 10, borderWidth: 0, borderRadius: 8, backgroundColor: { default: "transparent", ":hover": "color-mix(in srgb, var(--brand) 12%, transparent)" } },
   optionAt: { backgroundColor: "color-mix(in srgb, var(--brand) 16%, transparent)" },
   none: { padding: 10, color: "var(--muted)" },

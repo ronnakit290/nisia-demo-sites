@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "bunx serve@14.2.5 out -l 3000",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests"
+    "test": "bun test tests",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@stylexjs/stylex": "0.19.2",
@@ -19,6 +20,7 @@
     "three": "0.180"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.0",
     "@stylexjs/babel-plugin": "0.19.2",
     "@stylexjs/postcss-plugin": "0.19.2",
     "@types/bun": "^1.3.0",

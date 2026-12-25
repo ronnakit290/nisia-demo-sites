@@ -27,6 +27,11 @@ jobs:
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+      # Real browser checks (dropdowns never move the page) on the built site, before anything is deployed.
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:browser
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
