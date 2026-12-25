@@ -29,10 +29,12 @@ export function TextField({ label, value, onChange, required, multiline, inputMo
 export type Option = { value: string; label: string };
 
 /** Searchable select. Use this instead of the native select element. */
-export function Autocomplete({ lang, label, options, value, onChange, required, placeholder, inline }: {
+export function Autocomplete({ lang, label, options, value, onChange, required, placeholder, inline, floating }: {
   lang: Lang; label: string; options: Option[]; value: string; onChange: (v: string) => void; required?: boolean; placeholder?: string;
   /** Toolbar layout: label beside the box and a list that floats over the page. */
   inline?: boolean;
+  /** The list floats over the page so that opening it does not move the controls beside it. */
+  floating?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -72,7 +74,7 @@ export function Autocomplete({ lang, label, options, value, onChange, required, 
           <ChevronDown size={18} aria-hidden {...stylex.props(s.chevron, open && s.flip)} />
         </div>
         {mounted && (
-          <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, inline && s.floating, leaving && s.leaving)}>
+          <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, (inline || floating) && s.floating, leaving && s.leaving)}>
             {list.map((o, i) => (
               <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
                 <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} {...stylex.props(s.option, i === at && s.optionAt, o.value === value && s.optionOn)}>
