@@ -10,6 +10,7 @@ import { AMENITIES, HOTEL_INFO, HT, ROOMS, buildHotelJsonLd } from "@/sites/hote
 import { AmenityIcon, ContourMapArt } from "@/sites/hotel/HotelArt";
 import { HotelBooking, HotelRoomPickerButton } from "@/sites/hotel/HotelBooking";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image, itemImage } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -27,7 +28,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <JsonLd data={jsonLd} />
 
       {/* Editorial Sanctuary Hero */}
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("hotel", "backdrop")} />
         <div {...stylex.props(s.heroInner)}>
           <div className={`rise ${stylex.props(s.heroCopy).className ?? ""}`}>
             <span {...stylex.props(s.eyebrow)}>{HT.eyebrow[lang]}</span>
@@ -58,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           </div>
           <div className={`rise ${stylex.props(s.heroArtFrame).className ?? ""}`}>
             <Hero3D site="hotel" lang={lang} label={SCENE_ALT.hotel.hero[lang]}>
-              <Photo src={image("hotel", "hero")} alt={SCENE_ALT.hotel.hero[lang]} w={1280} h={720} eager />
+              <Photo src={image("hotel", "hero")} alt={SCENE_ALT.hotel.hero[lang]} w={1280} h={720} eager round />
             </Hero3D>
           </div>
         </div>
@@ -203,15 +205,7 @@ const s = stylex.create({
   statItem: { display: "grid", gap: 2 },
   statLabel: { fontSize: 12, color: "var(--muted)" },
   statVal: { margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--brand)" },
-  heroArtFrame: {
-    borderRadius: 24,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: "var(--line)",
-    boxShadow: "0 24px 56px color-mix(in srgb, var(--brand) 14%, transparent)",
-    width: "100%",
-  },
+  heroArtFrame: { width: "100%", minWidth: 0 },
   roomStack: { display: "grid", gap: 36 },
   roomRow: {
     display: "grid",

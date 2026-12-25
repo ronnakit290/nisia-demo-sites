@@ -9,6 +9,7 @@ import { INDUSTRIAL_TEXT } from "@/sites/industrial/content";
 import { OfficeMapArt } from "@/sites/industrial/Artwork";
 import { IndustrialCatalogClient, IndustrialSurveyClient } from "@/sites/industrial/Interactive";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image, itemImage } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -62,7 +63,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <JsonLd data={jsonLd} />
 
       {/* Hero: Dark industrial blueprint split */}
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("industrial", "backdrop")} tone="#14324a" into="#0e2334" />
         <div {...stylex.props(s.hazard)} aria-hidden="true" />
         <div {...stylex.props(s.heroWrap)}>
           <div className={`rise ${stylex.props(s.heroCopy).className ?? ""}`}>
@@ -251,7 +253,7 @@ const s = stylex.create({
     justifySelf: "start",
     paddingBlock: 4,
     paddingInline: 10,
-    backgroundColor: "rgba(242,162,12,0.18)",
+    backgroundColor: "rgba(8,18,28,0.82)",
     borderLeftWidth: 3,
     borderLeftStyle: "solid",
     borderLeftColor: "#f2a20c",

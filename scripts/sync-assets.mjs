@@ -2,6 +2,7 @@
 // Usage: bun scripts/sync-assets.mjs <design-folder>   (folder holding generated/ and logos/)
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { makeBackdrops } from "./make-backdrops.mjs";
 
 const source = process.argv[2];
 if (!source) throw new Error("usage: bun scripts/sync-assets.mjs <design-folder>");
@@ -25,5 +26,6 @@ const logos = Object.fromEntries(BIZ.map((b) => {
   for (const f of list) copyFileSync(path.join(source, "logos", b, f), path.join("public", "logos", b, f));
   return [b, list];
 }));
+makeBackdrops(images);
 writeFileSync("lib/dash/assets.json", JSON.stringify({ images, logos }, null, 1) + "\n");
 console.log(Object.entries(images).map(([b, f]) => `${b}: ${f.length}`).join(", "), `| logos: ${Object.values(logos).filter((l) => l.length).length}`);

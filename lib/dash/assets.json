@@ -1,6 +1,7 @@
 {
  "images": {
   "industrial": [
+   "backdrop.webp",
    "banner.webp",
    "cat-electrical-plc.webp",
    "dashboard-empty.webp",
@@ -11,6 +12,7 @@
    "prj-3-dust.webp"
   ],
   "clinic": [
+   "backdrop.webp",
    "banner.webp",
    "cl-01-assessment.webp",
    "cl-02-hydration.webp",
@@ -24,6 +26,7 @@
    "lounge-tea.webp"
   ],
   "services": [
+   "backdrop.webp",
    "banner.webp",
    "dashboard-empty.webp",
    "dashboard-head.webp",
@@ -37,6 +40,7 @@
    "sv-06-interpretation.webp"
   ],
   "hotel": [
+   "backdrop.webp",
    "banner.webp",
    "dashboard-empty.webp",
    "dashboard-head.webp",
@@ -47,6 +51,7 @@
    "room-river-veranda.webp"
   ],
   "property": [
+   "backdrop.webp",
    "banner.webp",
    "clubhouse-park.webp",
    "dashboard-empty.webp",
@@ -65,6 +70,7 @@
   ],
   "florist": [
    "atelier-shelf.webp",
+   "backdrop.webp",
    "banner.webp",
    "dashboard-empty.webp",
    "dashboard-head.webp",
@@ -81,6 +87,7 @@
    "hero.webp"
   ],
   "restaurant": [
+   "backdrop.webp",
    "banner.webp",
    "dashboard-empty.webp",
    "dashboard-head.webp",

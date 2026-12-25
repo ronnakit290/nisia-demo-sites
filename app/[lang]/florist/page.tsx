@@ -10,6 +10,7 @@ import { getSite } from "@/lib/sites";
 import { FLORIST_COPY, FLORIST_PRODUCTS, FLORIST_STEPS, FLORIST_ZONES } from "@/sites/florist/content";
 import { FloristCatalogue, FloristHeroCta, FloristScheduleAndOrder } from "@/sites/florist/FloristClient";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -55,7 +56,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <JsonLd data={jsonLd} />
 
       {/* Botanical arch hero */}
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("florist", "backdrop")} />
         <div {...stylex.props(s.heroWrap)}>
           <div className="rise" {...stylex.props(s.heroText)}>
             <span {...stylex.props(s.eyebrow)}>{FLORIST_COPY.eyebrow[lang]}</span>

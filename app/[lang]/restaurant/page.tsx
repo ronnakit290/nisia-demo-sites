@@ -17,6 +17,7 @@ import {
 } from "@/sites/restaurant/content";
 import { HomeHoursCalendar } from "@/sites/restaurant/ReserveClient";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image, itemImage } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -32,7 +33,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
     <SiteShell lang={lang} site="restaurant" page="" nav={restaurantNav(lang)}>
       <JsonLd data={restaurantBaseJsonLd(lang, "")} />
 
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("restaurant", "backdrop")} />
         <div {...stylex.props(s.heroWrap)}>
           <div className="rise" {...stylex.props(s.heroText)}>
             <span {...stylex.props(s.eyebrow)}>{REST_COPY.eyebrow[lang]}</span>
@@ -152,11 +154,7 @@ const s = stylex.create({
     transition: "border-color 160ms, transform 160ms",
     transform: { default: "none", ":hover": "translateY(-2px)" },
   },
-  heroArt: {
-    borderWidth: 1, borderStyle: "solid", borderColor: "var(--accent)",
-    padding: 8, backgroundColor: "var(--surface)",
-    boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
-  },
+  heroArt: { minWidth: 0 },
   card: {
     height: "100%", display: "flex", flexDirection: "column",
     backgroundColor: "var(--surface)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)",

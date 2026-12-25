@@ -9,6 +9,7 @@ import { LinkButton, Section } from "@/components/ui";
 import { AGENCY_INFO, PROPERTIES, PT, buildPropertyJsonLd } from "@/sites/property/content";
 import { PropertyExplorer } from "@/sites/property/PropertyExplorer";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -31,7 +32,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <JsonLd data={jsonLd} />
 
       {/* Modern Architectural Portal Hero (distinct from Hotel's arched editorial hero) */}
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("property", "backdrop")} tone="#0f172a" into="#0f172a" />
         <div {...stylex.props(s.heroInner)}>
           <div className={`rise ${stylex.props(s.heroCopy).className ?? ""}`}>
             <span {...stylex.props(s.heroBadge)}>{PT.heroBadge[lang]}</span>
@@ -180,14 +182,7 @@ const s = stylex.create({
     transition: "background-color 160ms, transform 160ms",
     transform: { default: "none", ":hover": "translateY(-2px)" },
   },
-  heroArt: {
-    borderRadius: 14,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: "rgba(148,163,184,0.28)",
-    boxShadow: "0 20px 50px rgba(0,0,0,0.4)",
-  },
+  heroArt: { minWidth: 0 },
   kpiStrip: {
     maxWidth: 1180,
     marginInline: "auto",

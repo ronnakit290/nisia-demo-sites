@@ -9,6 +9,7 @@ import { CLINIC_TEXT } from "@/sites/clinic/content";
 import { DoctorAvatar, ServiceIcon } from "@/sites/clinic/Artwork";
 import { ClinicBookingClient, ClinicBookQuickButton, ClinicPriceTableClient } from "@/sites/clinic/Interactive";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image, itemImage } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -56,7 +57,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <JsonLd data={jsonLd} />
 
       {/* Hero: Soft editorial blush + arch artwork */}
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("clinic", "backdrop")} tone="#fdf7f5" />
         <div {...stylex.props(s.heroWrap)}>
           <div className={`rise ${stylex.props(s.heroText).className ?? ""}`}>
             <span {...stylex.props(s.pillTag)}>{T.hero.eyebrow[lang]}</span>

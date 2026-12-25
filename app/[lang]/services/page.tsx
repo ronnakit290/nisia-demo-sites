@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { SERVICES_TEXT } from "@/sites/services/content";
 import { ServiceSelectButton, ServicesWorkspaceClient } from "@/sites/services/Interactive";
 import { Banner, Photo } from "@/components/Photo";
+import { HeroBackdrop, heroStage } from "@/components/HeroBackdrop";
 import { image, itemImage } from "@/lib/dash/assets";
 import { SCENE_ALT } from "@/lib/dash/alt";
 
@@ -77,7 +78,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <JsonLd data={jsonLd} />
 
       {/* Editorial Masthead Hero */}
-      <section {...stylex.props(s.hero)}>
+      <section {...stylex.props(s.hero, heroStage)}>
+        <HeroBackdrop src={image("services", "backdrop")} />
         <div {...stylex.props(s.wrap)}>
           <div {...stylex.props(s.masthead)}>
             <span>{T.hero.masthead[lang]}</span>

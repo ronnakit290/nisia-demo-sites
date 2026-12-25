@@ -52,3 +52,6 @@
 @media print {
   nav, header, dialog { display: none !important; }
 }
+
+/* Muted text inside a hero with a backdrop picture. */
+[data-site] { --heroMuted: color-mix(in srgb, var(--muted) 45%, var(--ink)); }

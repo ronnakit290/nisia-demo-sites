@@ -55,6 +55,8 @@ export function Hero3D({ site, lang, label, children }: { site: SiteId; lang: La
 
   return (
     <div {...stylex.props(s.box)} data-hero3d={live ? "live" : "photo"}>
+      {/* Soft ground shadow: the model sits in the hero scene, without a frame. */}
+      <div {...stylex.props(s.ground)} aria-hidden="true" />
       <div {...stylex.props(s.photo, live && s.hidden)}>{children}</div>
       <div ref={host} role="img" aria-label={`${label} · ${HINT[lang]}`} aria-hidden={!live} {...stylex.props(s.stage, !live && s.hidden)} />
     </div>
@@ -63,7 +65,8 @@ export function Hero3D({ site, lang, label, children }: { site: SiteId; lang: La
 
 const s = stylex.create({
   box: { position: "relative", width: "100%" },
-  photo: { transitionProperty: "opacity", transitionDuration: "0.6s" },
+  ground: { position: "absolute", left: "8%", right: "8%", bottom: "-6%", height: "22%", pointerEvents: "none", backgroundImage: "radial-gradient(closest-side, rgba(10,14,20,0.28), transparent)" },
+  photo: { position: "relative", transitionProperty: "opacity", transitionDuration: "0.6s" },
   stage: { position: "absolute", inset: 0, transitionProperty: "opacity", transitionDuration: "0.6s" },
   hidden: { opacity: 0, pointerEvents: "none" },
 });
