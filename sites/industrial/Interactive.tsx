@@ -9,6 +9,8 @@ import { Calendar } from "@/components/Calendar";
 import { FormDialog, openDialog } from "@/components/Dialog";
 import { INDUSTRIAL_TEXT, type CategoryId } from "./content";
 import { CatalogGlyph } from "./Artwork";
+import { Photo } from "@/components/Photo";
+import { itemImage } from "@/lib/dash/assets";
 
 type QuoteRow = { id: string; qty: number };
 type SavedSurvey = { ref: string; date: string; time: string; topic: string; company: string };
@@ -166,6 +168,7 @@ export function IndustrialCatalogClient({ lang }: { lang: Lang }) {
           const picked = qty > 0;
           return (
             <article key={item.id} {...stylex.props(s.card, picked && s.cardPicked)}>
+              <Photo src={itemImage("industrial", item.id)} alt={item.name[lang]} round />
               <div {...stylex.props(s.cardTop)}>
                 <CatalogGlyph icon={item.icon} title={item.name[lang]} />
                 <div {...stylex.props(s.cardMeta)}>

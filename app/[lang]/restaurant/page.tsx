@@ -15,7 +15,9 @@ import {
   restaurantNav,
 } from "@/sites/restaurant/content";
 import { HomeHoursCalendar } from "@/sites/restaurant/ReserveClient";
-import { DishArt, RestaurantHeroArt } from "@/sites/restaurant/RestaurantArt";
+import { Banner, Photo } from "@/components/Photo";
+import { image, itemImage } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "restaurant", "", RESTAURANT_PAGE_TITLES.home);
@@ -45,10 +47,12 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </div>
           </div>
           <div className="rise" {...stylex.props(s.heroArt)}>
-            <RestaurantHeroArt title={REST_COPY.heroArtTitle[lang]} />
+            <Photo src={image("restaurant", "hero")} alt={SCENE_ALT.restaurant.hero[lang]} w={1280} h={720} eager round />
           </div>
         </div>
       </section>
+
+      <Banner src={image("restaurant", "banner")} alt={SCENE_ALT.restaurant.banner[lang]} />
 
       <Section title={REST_COPY.sigTitle[lang]} lead={REST_COPY.sigLead[lang]}>
         <Grid min={280}>
@@ -56,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             <div key={d.id} className="reveal">
               <article {...stylex.props(s.card)}>
                 <div {...stylex.props(s.artWrap)}>
-                  <DishArt art={d.art} title={d.name[lang]} />
+                  <Photo src={itemImage("restaurant", d.id)} alt={d.name[lang]} styles={s.fill} />
                 </div>
                 <div {...stylex.props(s.cardBody)}>
                   <h3 {...stylex.props(s.cardTitle)}>{d.name[lang]}</h3>
@@ -111,6 +115,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 }
 
 const s = stylex.create({
+  fill: { height: "100%" },
   hero: {
     paddingTop: { default: 60, "@media (max-width: 760px)": 36 },
     paddingBottom: { default: 64, "@media (max-width: 760px)": 40 },

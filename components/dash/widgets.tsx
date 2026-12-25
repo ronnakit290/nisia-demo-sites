@@ -88,7 +88,7 @@ const s = stylex.create({
   kpiStrip: { borderRadius: 0, borderWidth: 0, borderTopWidth: 3, borderTopColor: "var(--brand)" },
   kpiUnder: { borderBottomWidth: 4, borderBottomColor: "var(--brand)" },
   small: { fontSize: 13, color: "var(--muted)" },
-  big: { fontSize: 26, lineHeight: 1.3, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" },
+  big: { fontSize: { default: 26, "@media (max-width: 480px)": 20 }, lineHeight: 1.3, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" },
   trend: { display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700 },
   good: { color: "var(--ok)" },
   bad: { color: "var(--bad)" },

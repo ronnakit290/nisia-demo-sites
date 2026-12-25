@@ -5,8 +5,11 @@ import { getSite } from "@/lib/sites";
 import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
 import { CLINIC_TEXT } from "@/sites/clinic/content";
-import { ClinicHeroArt, DoctorAvatar, ServiceIcon } from "@/sites/clinic/Artwork";
+import { DoctorAvatar, ServiceIcon } from "@/sites/clinic/Artwork";
 import { ClinicBookingClient, ClinicBookQuickButton, ClinicPriceTableClient } from "@/sites/clinic/Interactive";
+import { Banner, Photo } from "@/components/Photo";
+import { image, itemImage } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "clinic");
@@ -69,10 +72,12 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </ul>
           </div>
           <div className={`rise ${stylex.props(s.heroMedia).className ?? ""}`}>
-            <ClinicHeroArt title={T.hero.svgTitle[lang]} />
+            <Photo src={image("clinic", "hero")} alt={SCENE_ALT.clinic.hero[lang]} w={1280} h={720} eager round />
           </div>
         </div>
       </section>
+
+      <Banner src={image("clinic", "banner")} alt={SCENE_ALT.clinic.banner[lang]} />
 
       {/* Services */}
       <section id="services" {...stylex.props(s.section)}>
@@ -85,6 +90,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           <div {...stylex.props(s.serviceGrid)}>
             {T.services.items.map((sv) => (
               <article key={sv.id} className={`reveal ${stylex.props(s.serviceCard).className ?? ""}`}>
+                <Photo src={itemImage("clinic", sv.id)} alt={sv.name[lang]} round />
                 <div {...stylex.props(s.svcTop)}>
                   <ServiceIcon kind={sv.icon} title={sv.name[lang]} />
                   <span {...stylex.props(s.svcCat)}>{T.categories[sv.category][lang]}</span>
@@ -168,6 +174,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             <span {...stylex.props(s.eyebrow)}>{T.visit.eyebrow[lang]}</span>
             <h2 {...stylex.props(s.h2)}>{T.visit.title[lang]}</h2>
           </div>
+          <Photo src={image("clinic", "lounge-tea")} alt={SCENE_ALT.clinic.space[lang]} round styles={s.space} />
           <div {...stylex.props(s.visitCard)}>
             <dl {...stylex.props(s.visitDl)}>
               <div><dt {...stylex.props(s.dt)}>{T.visit.addressLabel[lang]}</dt><dd {...stylex.props(s.ddStrong)}>{T.visit.address[lang]}</dd></div>
@@ -185,6 +192,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 }
 
 const s = stylex.create({
+  space: { maxWidth: 640, marginInline: "auto", marginBlockStart: 24 },
   hero: {
     backgroundImage: "radial-gradient(circle at 82% 20%, #f5dfd6 0%, #fdf7f5 52%, #fdf7f5 100%)",
     paddingBlock: { default: 64, "@media (max-width: 700px)": 40 },

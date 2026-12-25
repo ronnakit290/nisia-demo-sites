@@ -6,13 +6,14 @@ import { useState } from "react";
 import { Calendar } from "@/components/Calendar";
 import { Autocomplete } from "@/components/fields";
 import { jobCost } from "@/lib/dash/biz/industrial";
-import { image, pictures } from "@/lib/dash/assets";
+import { image, namedImage } from "@/lib/dash/assets";
 import { num, same, t, text, type Module, type Row, type Rows } from "@/lib/dash/types";
 import { addDays, DEFAULT_FORMAT, formatDateTime } from "@/lib/datetime";
 import { l, money, type L, type Lang } from "@/lib/i18n";
 import type { SiteId } from "@/lib/sites";
 import { Panel, Pill } from "./kit";
-import { Kpis, Ring, type Kpi } from "./widgets";
+import { Kpis, Ring, Tip, type Kpi } from "./widgets";
+import { BedDouble, Info } from "lucide-react";
 
 export type HomeProps = {
   lang: Lang; site: SiteId; name: string; today: string; rows: Rows; modules: Module[]; visible: Module[]; on: string[];
@@ -47,7 +48,7 @@ function Hero({ p, title, note, action, look }: { p: HomeProps; title: string; n
         {p.can(action.module) && <button type="button" data-home-add onClick={() => p.add(action.module)} {...stylex.props(s.primary)}><Plus size={17} aria-hidden />{action.label}</button>}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="" width={1600} height={560} {...stylex.props(s.heroImg, look === "banner" && s.heroImgBehind, look === "soft" && s.heroArch)} />}
+      {src && <img src={src} alt={title} width={1600} height={560} fetchPriority="high" {...stylex.props(s.heroImg, look === "banner" && s.heroImgBehind, look === "soft" && s.heroArch)} />}
     </section>
   );
 }
@@ -86,7 +87,8 @@ function AddOns({ p }: { p: HomeProps }) {
           const on = p.on.includes(m.id);
           return (
             <li key={m.id} {...stylex.props(s.addon)}>
-              <button type="button" onClick={() => p.go(m.id)} {...stylex.props(s.addonName)}>{m.title[p.lang]}<span {...stylex.props(s.small)}>{m.desc[p.lang]}</span></button>
+              <button type="button" onClick={() => p.go(m.id)} {...stylex.props(s.addonName)}>{m.title[p.lang]}</button>
+              <Tip label={m.desc[p.lang]}><Info size={17} aria-hidden /></Tip>
               <button type="button" role="switch" aria-checked={on} aria-label={m.title[p.lang]} onClick={() => p.toggle(m.id)} {...stylex.props(s.switch, on && s.switchOn)}><span {...stylex.props(s.knob, on && s.knobOn)} /></button>
             </li>
           );
@@ -97,12 +99,12 @@ function AddOns({ p }: { p: HomeProps }) {
 }
 
 const Items = ({ children }: { children: React.ReactNode }) => <ul {...stylex.props(s.items)}>{children}</ul>;
-function Line({ main, sub, end, onClick, thumb }: { main: React.ReactNode; sub?: React.ReactNode; end?: React.ReactNode; onClick?: () => void; thumb?: string }) {
+function Line({ main, sub, end, onClick, thumb }: { main: React.ReactNode; sub?: React.ReactNode; end?: React.ReactNode; onClick?: () => void; thumb?: string | null }) {
   return (
     <li>
       <button type="button" onClick={onClick} {...stylex.props(s.line)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {thumb && <img src={thumb} alt="" width={48} height={48} loading="lazy" {...stylex.props(s.thumb)} />}
+        {thumb && <img src={thumb} alt={typeof main === "string" ? main : ""} width={48} height={48} loading="lazy" {...stylex.props(s.thumb)} />}
         <span {...stylex.props(s.lineText)}><strong>{main}</strong>{sub && <span {...stylex.props(s.small)}>{sub}</span>}</span>
         {end}
       </button>
@@ -308,7 +310,7 @@ function Hotel(p: HomeProps) {
           {days.map((d) => <span key={d} {...stylex.props(s.small, s.center)}>{d.slice(8)}</span>)}
           {list("bookings").map((r) => (
             <div key={r.id} {...stylex.props(s.ganttRow)}>
-              <button type="button" onClick={() => p.open("bookings", r.id)} {...stylex.props(s.plain, s.ganttName)}>{v(r.v.customer)} · {v(r.v.room)}</button>
+              <Tip label={`${v(r.v.customer)} · ${v(r.v.room)}`} onClick={() => p.open("bookings", r.id)}><BedDouble size={16} aria-hidden /><span {...stylex.props(s.tiny)}>{v(r.v.room).replace(/\D/g, "")}</span></Tip>
               {days.map((d) => <span key={d} {...stylex.props(s.cell, d >= text(r.v.checkin, "en") && d < text(r.v.checkout, "en") && s.cellOn)} />)}
             </div>
           ))}
@@ -334,7 +336,6 @@ function Property(p: HomeProps) {
   const stages = p.can("deals") ? m("deals").statuses : [];
   const funnel = [list("leads").length + deals.length, ...stages.slice(1).map((_, i) => deals.filter((r) => r.s >= i + 1).length)];
   const paid = sum(list("commission").filter((r) => r.s === 1), "amount"), owed = sum(list("commission").filter((r) => r.s === 0), "amount");
-  const shots = pictures(p.site);
   return (
     <>
       <Hero p={p} look="split" title={tr("ไปป์ไลน์การขายของทีม|The team's sales pipeline|团队销售漏斗")} note={tr("ลีด ทรัพย์ นัดชม และค่านายหน้า|Leads, listings, viewings and commission|线索、房源、看房与佣金")} action={{ label: tr("เพิ่มลีด|New lead|新增线索"), module: "leads" }} />
@@ -359,7 +360,7 @@ function Property(p: HomeProps) {
             {listings.slice(0, 3).map((r, i) => (
               <button key={r.id} type="button" onClick={() => p.open("listings", r.id)} {...stylex.props(s.card)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {shots[i] && <img src={shots[i]} alt="" width={480} height={300} loading="lazy" {...stylex.props(s.cardImg)} />}
+                <img src={namedImage(p.site, text(r.v.name, "en"))!} alt={v(r.v.name)} width={800} height={600} loading="lazy" {...stylex.props(s.cardImg)} />
                 <span {...stylex.props(s.cardText)}><strong>{v(r.v.name)}</strong><span>{money(num(r.v.price), p.lang)}</span>{pill("listings", r)}</span>
               </button>
             ))}
@@ -385,7 +386,6 @@ function Florist(p: HomeProps) {
   const { list, s: v, tr, pill, m } = use(p);
   const orders = list("orders");
   const days = Array.from({ length: 4 }, (_, i) => addDays(p.today, i));
-  const shots = pictures(p.site);
   return (
     <>
       <Hero p={p} look="soft" title={tr("วันนี้มีช่อไหนรอจัดอยู่บ้าง|What is blooming today|今天的花艺安排")} note={tr("ออเดอร์ รอบส่ง และความสดของดอกไม้|Orders, delivery rounds and flower freshness|订单、配送与花材新鲜度")} action={{ label: tr("รับออเดอร์ใหม่|New order|新订单"), module: "orders" }} />
@@ -398,7 +398,7 @@ function Florist(p: HomeProps) {
       )}
       <div {...stylex.props(s.two)}>
         <Box p={p} title={tr("ออเดอร์ล่าสุด|Recent orders|最近订单")} to="orders">
-          <Items>{orders.map((r, i) => <Line key={r.id} thumb={shots[i % (shots.length || 1)]} main={v(r.v[m("orders").fields[1].key])} sub={`${v(r.v.customer)} · ${v(r.v.venue)}`} end={pill("orders", r)} onClick={() => p.open("orders", r.id)} />)}</Items>
+          <Items>{orders.map((r) => <Line key={r.id} thumb={namedImage(p.site, text(r.v[m("orders").fields[1].key], "en"))} main={v(r.v[m("orders").fields[1].key])} sub={`${v(r.v.customer)} · ${v(r.v.venue)}`} end={pill("orders", r)} onClick={() => p.open("orders", r.id)} />)}</Items>
         </Box>
         <Box p={p} title={tr("เส้นทางจัดส่ง|Delivery route|配送路线")} to="delivery">
           <ol {...stylex.props(s.route)}>
@@ -419,7 +419,6 @@ function Restaurant(p: HomeProps) {
   const { list, s: v, tr, pill, sum, m } = use(p);
   const orders = list("orders"), kitchen = list("kitchen"), report = list("reports").find((r) => r.v.date === p.today);
   const lanes = p.can("kitchen") ? m("kitchen").statuses : [];
-  const shots = pictures(p.site);
   const booked = (name: string) => list("reservations").some((r) => r.v.date === p.today && text(r.v.table, "en") === name && r.s === 0);
   const eating = (name: string) => orders.some((r) => text(r.v.table, "en") === name && r.s === 0);
   return (
@@ -457,7 +456,7 @@ function Restaurant(p: HomeProps) {
           </div>
         </Box>
         <Box p={p} title={tr("เมนูขายดี|Popular dishes|热门菜品")} to="menu">
-          <Items>{list("menu").map((r, i) => <Line key={r.id} thumb={shots[i % (shots.length || 1)]} main={v(r.v.name)} sub={money(num(r.v.price), p.lang)} end={pill("menu", r)} onClick={() => p.open("menu", r.id)} />)}</Items>
+          <Items>{list("menu").map((r) => <Line key={r.id} thumb={namedImage(p.site, text(r.v.name, "en"))} main={v(r.v.name)} sub={money(num(r.v.price), p.lang)} end={pill("menu", r)} onClick={() => p.open("menu", r.id)} />)}</Items>
         </Box>
       </div>
       <CalendarBox p={p} wide title={tr("ปฏิทินจองและวัตถุดิบ|Bookings and supplies calendar|订位与采购日历")} />
@@ -499,9 +498,9 @@ const s = stylex.create({
   calWide: { display: "grid", gap: 18, gridTemplateColumns: { default: "minmax(0, 1fr)", "@media (min-width: 980px)": "380px minmax(0, 1fr)" }, alignItems: "start" },
   cal: { width: "100%", maxWidth: 380, marginInline: "auto" },
   dayCol: { display: "grid", gap: 8, alignContent: "start", minWidth: 0 },
-  addons: { margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 240px), 1fr))" },
-  addon: { display: "flex", alignItems: "center", gap: 10, padding: 12, borderRadius: "var(--radius-sm)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)" },
-  addonName: { display: "grid", flexGrow: 1, minWidth: 0, padding: 0, borderWidth: 0, backgroundColor: "transparent", color: "inherit", textAlign: "start", fontWeight: 700 },
+  addons: { margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" },
+  addon: { display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 10, padding: 12, borderRadius: "var(--radius-sm)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)" },
+  addonName: { display: "grid", flexGrow: 1, minWidth: "max-content", maxWidth: "100%", padding: 0, borderWidth: 0, backgroundColor: "transparent", color: "inherit", textAlign: "start", fontWeight: 700 },
   small: { fontSize: 13, color: "var(--muted)", fontWeight: 400 },
   tiny: { fontSize: 11, opacity: 0.8 },
   switch: { position: "relative", flexShrink: 0, width: 46, height: 26, borderRadius: 99, borderWidth: 0, backgroundColor: "color-mix(in srgb, var(--muted) 40%, transparent)", transition: "background-color 200ms" },

@@ -7,7 +7,7 @@ import { ask } from "@/components/Confirm";
 import { closeDialog, Dialog, FormDialog, openDialog, useDialogKey } from "@/components/Dialog";
 import { Autocomplete, DateTimeField, TextField } from "@/components/fields";
 import { toast } from "@/components/Toast";
-import { image, pictures } from "@/lib/dash/assets";
+import { image, namedImage } from "@/lib/dash/assets";
 import { addRow, advance, editRow, num, removeRow, same, text, type Module, type Row, type Rows, type Value } from "@/lib/dash/types";
 import { DEFAULT_FORMAT, formatDateTime } from "@/lib/datetime";
 import { l, money, type Lang } from "@/lib/i18n";
@@ -322,16 +322,15 @@ function Meters({ ctx, m, list }: ViewProps) {
 
 function Gallery({ ctx, m, list, site }: ViewProps) {
   const { lang } = ctx;
-  const shots = pictures(site).filter((x) => !/\/hero\./.test(x));
   return (
     <div {...stylex.props(s.grid(240))}>
       {list.map((r, i) => {
-        const shot = shots[(Number(r.id.split("-").pop()) - 1) % (shots.length || 1)];
+        const shot = namedImage(site, Object.values(r.v).map((v) => text(v, "en")).join(" "));
         return (
           <article key={r.id} {...stylex.props(s.box, s.flush, s.lift, enter(i))}>
             <button type="button" aria-label={`${R.open[lang]} ${nameOf(m, r, lang)}`} onClick={() => openRecord(m.id, r.id)} {...stylex.props(s.shot)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {shot ? <img src={shot} alt="" loading="lazy" {...stylex.props(s.img)} /> : <ImageIcon size={36} aria-hidden />}
+              {shot ? <img src={shot} alt={nameOf(m, r, lang)} width={800} height={600} loading="lazy" {...stylex.props(s.img)} /> : <ImageIcon size={36} aria-hidden />}
               <span {...stylex.props(s.over)}><Status m={m} r={r} lang={lang} /></span>
             </button>
             <div {...stylex.props(s.pad)}><Title ctx={ctx} m={m} r={r} /><Facts items={facts(m, r, lang)} /><RowTools ctx={ctx} m={m} r={r} /></div>
@@ -379,13 +378,13 @@ function Feed({ ctx, m, list }: ViewProps) {
 
 function Tiles({ ctx, m, list, site }: ViewProps) {
   const { lang } = ctx;
-  const shots = m.id === "rooms" ? ["room-river-veranda", "room-mist-canopy", "room-ridge-loft", "room-cedar-pavilion"].map((x) => image(site, x)).filter(Boolean) : [];
+  const photo = (r: Row) => (m.id === "rooms" ? namedImage(site, text(r.v.type, "en")) : null);
   return (
     <div {...stylex.props(s.grid(170))}>
       {list.map((r, i) => (
         <article key={r.id} {...stylex.props(s.box, s.tile, tone[m.statuses[r.s].tone], s.lift, s.travel(r.id), enter(i))}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {shots.length > 0 && <img src={shots[(Number(r.id.split("-").pop()) - 1) % shots.length]!} alt="" loading="lazy" {...stylex.props(s.tileImg)} />}
+          {photo(r) && <img src={photo(r)!} alt={nameOf(m, r, lang)} width={800} height={600} loading="lazy" {...stylex.props(s.tileImg)} />}
           <Title ctx={ctx} m={m} r={r} />
           <Status m={m} r={r} lang={lang} />
           <p {...stylex.props(s.muted)}>{facts(m, r, lang, [], 2).map((f) => f.value).join(" · ")}</p>
@@ -446,7 +445,7 @@ export function Records({ site, lang, m, rows, setRows }: Ctx & { site: SiteId; 
       {!list.length && (
         <div {...stylex.props(s.empty)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {image(site, "dashboard-empty") && <img src={image(site, "dashboard-empty")!} alt="" width={240} height={180} {...stylex.props(s.emptyImg)} />}
+          {image(site, "dashboard-empty") && <img src={image(site, "dashboard-empty")!} alt={R.empty[lang]} width={240} height={180} loading="lazy" {...stylex.props(s.emptyImg)} />}
           <strong>{R.empty[lang]}</strong>
           {addButton}
         </div>

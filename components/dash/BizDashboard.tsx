@@ -29,6 +29,7 @@ import { Panel, Pill } from "./kit";
 import { dated, openForm, openList, openRecord, RecordDialogs, Records, show } from "./records";
 import { Utilities, type Note } from "./Utilities";
 import { Tip } from "./widgets";
+import { Store } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   users: Users, receipt: Receipt, calendar: CalendarDays, factory: Factory, quote: FileText, calculator: Calculator, boxes: Boxes,
@@ -237,7 +238,7 @@ export function BizDashboard({ lang, site, board }: { lang: Lang; site: SiteId; 
             {mark && <div {...stylex.props(st.mobileBrand)}><img src={mark} alt="" width={32} height={32} {...stylex.props(st.logoImg)} /></div>}
             <div {...stylex.props(st.titles)}>
               <h1 {...stylex.props(st.h1)}>{title}</h1>
-              <span {...stylex.props(st.muted)}>{today ? formatDateTime(today, DEFAULT_FORMAT.date[lang]) : ""} · {s.name[lang]}</span>
+              <span {...stylex.props(st.muted, st.sub)}>{today ? formatDateTime(today, DEFAULT_FORMAT.date[lang]) : ""}<span {...stylex.props(st.wideOnly)}>· {s.name[lang]}</span><span {...stylex.props(st.narrowOnly)}><Tip label={s.name[lang]}><Store size={16} aria-hidden /></Tip></span></span>
             </div>
             <div {...stylex.props(st.role)}>
               <Autocomplete inline lang={lang} label={T.role[lang]} value={role.id} onChange={(id) => { update((d) => ({ ...d, role: id })); toast(`${C.asRole[lang]} ${biz.roles.find((r) => r.id === id)!.label[lang]}`); }} options={biz.roles.map((r) => ({ value: r.id, label: r.label[lang] }))} />
@@ -461,6 +462,9 @@ function CalendarView({ lang, modules, rows, today }: { lang: Lang; modules: Mod
 const wide = "@media (min-width: 861px)";
 const rise = stylex.keyframes({ from: { opacity: 0, transform: "translateY(12px)" }, to: { opacity: 1, transform: "none" } });
 const st = stylex.create({
+  sub: { display: "flex", alignItems: "center", gap: 6 },
+  wideOnly: { display: { default: "none", "@media (min-width: 861px)": "inline" } },
+  narrowOnly: { display: { default: "inline-flex", "@media (min-width: 861px)": "none" } },
   root: { backgroundColor: "var(--bg)", color: "var(--ink)", minHeight: "100dvh", paddingBottom: { default: 96, [wide]: 0 } },
   frame: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)" },
   frameSide: { gridTemplateColumns: { default: "minmax(0, 1fr)", [wide]: "248px minmax(0, 1fr)" } },

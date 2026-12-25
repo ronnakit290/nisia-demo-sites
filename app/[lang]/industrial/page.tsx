@@ -5,8 +5,11 @@ import { getSite } from "@/lib/sites";
 import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
 import { INDUSTRIAL_TEXT } from "@/sites/industrial/content";
-import { BlueprintHeroArt, OfficeMapArt, ProjectArt } from "@/sites/industrial/Artwork";
+import { OfficeMapArt } from "@/sites/industrial/Artwork";
 import { IndustrialCatalogClient, IndustrialSurveyClient } from "@/sites/industrial/Interactive";
+import { Banner, Photo } from "@/components/Photo";
+import { image, itemImage } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "industrial");
@@ -71,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </div>
           </div>
           <div className={`rise ${stylex.props(s.heroArt).className ?? ""}`}>
-            <BlueprintHeroArt title={T.hero.svgTitle[lang]} />
+            <Photo src={image("industrial", "hero")} alt={SCENE_ALT.industrial.hero[lang]} w={1280} h={720} eager round />
           </div>
         </div>
         <div {...stylex.props(s.metricStrip)}>
@@ -85,6 +88,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           </div>
         </div>
       </section>
+
+      <Banner src={image("industrial", "banner")} alt={SCENE_ALT.industrial.banner[lang]} />
 
       {/* 01 About */}
       <section id="about" {...stylex.props(s.section)}>
@@ -121,7 +126,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           <div {...stylex.props(s.projectGrid)}>
             {T.projects.items.map((pr) => (
               <article key={pr.id} className={`reveal ${stylex.props(s.projCard).className ?? ""}`}>
-                <ProjectArt kind={pr.kind} title={pr.title[lang]} />
+                <Photo src={itemImage("industrial", pr.id)} alt={pr.title[lang]} />
                 <div {...stylex.props(s.projBody)}>
                   <div {...stylex.props(s.projMeta)}>
                     <span {...stylex.props(s.codeTag)}>{pr.code}</span>

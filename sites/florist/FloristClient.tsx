@@ -1,5 +1,5 @@
 "use client";
-import { CalendarDays, Check, MessageCircle } from "lucide-react";
+import { CalendarDays, Check, Eye, MessageCircle } from "lucide-react";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useMemo, useState } from "react";
 import { Calendar } from "@/components/Calendar";
@@ -16,7 +16,9 @@ import {
   type FloristCategory,
   type FloristProduct,
 } from "./content";
-import { FloristProductArt } from "./FloristArt";
+import { Photo } from "@/components/Photo";
+import { itemImage } from "@/lib/dash/assets";
+import { Tip } from "@/components/dash/widgets";
 
 type DemoOrder = {
   id: string;
@@ -162,7 +164,7 @@ export function FloristCatalogue({ lang }: { lang: Lang }) {
             <div key={p.id} className="reveal">
               <article {...stylex.props(s.card)}>
                 <div {...stylex.props(s.artFrame)}>
-                  <FloristProductArt art={p.art} title={p.name[lang]} />
+                  <Photo src={itemImage("florist", p.id)} alt={p.name[lang]} styles={s.fill} />
                   {p.tag && <span {...stylex.props(s.badge)}>{p.tag[lang]}</span>}
                 </div>
                 <div {...stylex.props(s.cardBody)}>
@@ -179,9 +181,9 @@ export function FloristCatalogue({ lang }: { lang: Lang }) {
                     <span {...stylex.props(s.sizeNote)}>{p.size[lang]}</span>
                   </div>
                   <div {...stylex.props(s.cardActions)}>
-                    <Button variant="ghost" onClick={() => openDetails(p)}>
-                      {FLORIST_COPY.btnDetails[lang]}
-                    </Button>
+                    <Tip label={FLORIST_COPY.btnDetails[lang]} onClick={() => openDetails(p)}>
+                      <Eye size={18} aria-hidden />
+                    </Tip>
                     <Button onClick={() => startOrder(p.id)}>
                       {FLORIST_COPY.btnOrderThis[lang]}
                     </Button>
@@ -196,7 +198,7 @@ export function FloristCatalogue({ lang }: { lang: Lang }) {
       <Dialog dialogKey={DETAIL_DIALOG} lang={lang} title={detail.name[lang]}>
         <div {...stylex.props(s.detailWrap)}>
           <div {...stylex.props(s.detailArt)}>
-            <FloristProductArt art={detail.art} title={detail.name[lang]} />
+            <Photo src={itemImage("florist", detail.id)} alt={detail.name[lang]} styles={s.fill} />
           </div>
           <p {...stylex.props(s.detailText)}>{detail.detail[lang]}</p>
           <dl {...stylex.props(s.specList)}>
@@ -549,6 +551,7 @@ export function FloristScheduleAndOrder({ lang }: { lang: Lang }) {
 const startTimeLabel = (windowStr: string) => windowStr.slice(0, 5);
 
 const s = stylex.create({
+  fill: { height: "100%" },
   heroCtas: { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" },
   ghostAnchor: {
     display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, paddingInline: 20,
@@ -598,7 +601,7 @@ const s = stylex.create({
   priceRow: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, paddingTop: 6 },
   price: { fontSize: "1.15rem", color: "var(--brand)" },
   sizeNote: { fontSize: 12, color: "var(--muted)" },
-  cardActions: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingTop: 8 },
+  cardActions: { display: "grid", gridTemplateColumns: "auto 1fr", alignItems: "center", gap: 8, paddingTop: 8 },
   detailWrap: { display: "grid", gap: 14 },
   detailArt: { borderRadius: 16, overflow: "hidden", aspectRatio: "14 / 10" },
   detailText: { fontSize: 15, color: "var(--ink)" },

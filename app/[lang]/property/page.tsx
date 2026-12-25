@@ -6,8 +6,10 @@ import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
 import { LinkButton, Section } from "@/components/ui";
 import { AGENCY_INFO, PROPERTIES, PT, buildPropertyJsonLd } from "@/sites/property/content";
-import { PropertyHeroArt } from "@/sites/property/PropertyArt";
 import { PropertyExplorer } from "@/sites/property/PropertyExplorer";
+import { Banner, Photo } from "@/components/Photo";
+import { image } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "property");
@@ -40,7 +42,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </div>
           </div>
           <div className={`rise ${stylex.props(s.heroArt).className ?? ""}`}>
-            <PropertyHeroArt lang={lang} />
+            <Photo src={image("property", "hero")} alt={SCENE_ALT.property.hero[lang]} w={1280} h={720} eager round />
           </div>
         </div>
 
@@ -65,11 +67,14 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
+      <Banner src={image("property", "banner")} alt={SCENE_ALT.property.banner[lang]} />
+
       {/* Searchable Listings + Detail Dialog + Open House Calendar + Viewing FormDialog */}
       <PropertyExplorer lang={lang} />
 
       {/* Process & Fictional Agency Contact */}
       <Section id="about" title={PT.processTitle[lang]} lead={PT.processLead[lang]}>
+        <Photo src={image("property", "clubhouse-park")} alt={SCENE_ALT.property.space[lang]} round styles={s.space} />
         <div {...stylex.props(s.aboutGrid)}>
           <div {...stylex.props(s.stepList)}>
             {PT.steps.map((st) => (
@@ -111,6 +116,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 }
 
 const s = stylex.create({
+  space: { maxWidth: 640, marginInline: "auto", marginBlockEnd: 24 },
   hero: {
     backgroundColor: "#0f172a",
     color: "#f8fafc",

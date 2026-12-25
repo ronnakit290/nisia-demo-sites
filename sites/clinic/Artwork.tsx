@@ -1,42 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
 
-export function ClinicHeroArt({ title }: { title: string }) {
-  return (
-    <div {...stylex.props(s.archFrame)}>
-      <svg viewBox="0 0 360 430" role="img" aria-label={title} {...stylex.props(s.heroSvg)}>
-        <title>{title}</title>
-        <defs>
-          <linearGradient id="cl-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f5dfd6" />
-            <stop offset="55%" stopColor="#fdf7f5" />
-            <stop offset="100%" stopColor="#edd0c7" />
-          </linearGradient>
-          <radialGradient id="cl-sun" cx="50%" cy="38%" r="42%">
-            <stop offset="0%" stopColor="#e9b7a6" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#e9b7a6" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="360" height="430" fill="url(#cl-bg)" />
-        <circle cx="180" cy="175" r="130" fill="url(#cl-sun)" />
-        {/* Soft concentric arches */}
-        <path d="M55 430 V200 A125 125 0 0 1 305 200 V430" fill="none" stroke="#9c4a5f" strokeWidth="1.2" opacity="0.35" />
-        <path d="M88 430 V210 A92 92 0 0 1 272 210 V430" fill="rgba(255,255,255,0.58)" stroke="#9c4a5f" strokeWidth="1.2" opacity="0.6" />
-        {/* Botanical stem & soft leaves */}
-        <path d="M180 390 Q176 285 186 185 Q192 140 178 102" fill="none" stroke="#9c4a5f" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M181 300 C138 292 118 256 130 228 C160 242 178 268 181 300 Z" fill="#e9b7a6" opacity="0.88" />
-        <path d="M183 272 C226 262 246 226 232 198 C202 214 185 240 183 272 Z" fill="#9c4a5f" opacity="0.72" />
-        <path d="M184 218 C148 208 134 182 144 158 C168 172 182 194 184 218 Z" fill="#c97e8e" opacity="0.72" />
-        <path d="M185 186 C214 176 228 152 218 132 C196 144 185 162 185 186 Z" fill="#e9b7a6" />
-        {/* Delicate dew circles */}
-        <circle cx="116" cy="148" r="7" fill="#ffffff" opacity="0.85" />
-        <circle cx="246" cy="126" r="10" fill="#ffffff" opacity="0.7" />
-        <circle cx="236" cy="322" r="5" fill="#9c4a5f" opacity="0.35" />
-        <path d="M122 390 Q180 356 238 390" fill="none" stroke="#9c4a5f" strokeWidth="1.5" opacity="0.45" />
-      </svg>
-    </div>
-  );
-}
-
 export function ServiceIcon({ kind, title }: { kind: string; title: string }) {
   return (
     <svg viewBox="0 0 44 44" width="44" height="44" role="img" aria-label={title} {...stylex.props(s.icon)}>

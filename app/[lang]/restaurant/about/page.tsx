@@ -13,7 +13,8 @@ import {
   restaurantBaseJsonLd,
   restaurantNav,
 } from "@/sites/restaurant/content";
-import { GalleryArt } from "@/sites/restaurant/RestaurantArt";
+import { Photo } from "@/components/Photo";
+import { itemImage } from "@/lib/dash/assets";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "restaurant", "about", RESTAURANT_PAGE_TITLES.about);
@@ -46,7 +47,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </div>
           </div>
           <div className="rise" {...stylex.props(s.artFrame)}>
-            <GalleryArt art="herb-mortar" title={REST_COPY.aboutArtTitle[lang]} />
+            <Photo src={itemImage("restaurant", "gl-04")} alt={REST_COPY.aboutArtTitle[lang]} eager />
           </div>
         </div>
       </header>

@@ -7,8 +7,10 @@ import { asLang } from "@/lib/i18n";
 import { BASE_URL, pathOf, siteMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/sites";
 import { FLORIST_COPY, FLORIST_PRODUCTS, FLORIST_STEPS, FLORIST_ZONES } from "@/sites/florist/content";
-import { FloristHeroArt } from "@/sites/florist/FloristArt";
 import { FloristCatalogue, FloristHeroCta, FloristScheduleAndOrder } from "@/sites/florist/FloristClient";
+import { Banner, Photo } from "@/components/Photo";
+import { image } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "florist");
@@ -67,11 +69,13 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           </div>
           <div className="rise" {...stylex.props(s.archWrap)}>
             <div {...stylex.props(s.archFrame)}>
-              <FloristHeroArt title={FLORIST_COPY.heroArtTitle[lang]} />
+              <Photo src={image("florist", "hero")} alt={SCENE_ALT.florist.hero[lang]} w={1280} h={720} eager round />
             </div>
           </div>
         </div>
       </section>
+
+      <Banner src={image("florist", "banner")} alt={SCENE_ALT.florist.banner[lang]} />
 
       <Section id="products" title={FLORIST_COPY.productsTitle[lang]} lead={FLORIST_COPY.productsLead[lang]}>
         <FloristCatalogue lang={lang} />
@@ -96,6 +100,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       </Section>
 
       <Section id="contact" title={FLORIST_COPY.contactTitle[lang]} lead={FLORIST_COPY.contactLead[lang]}>
+        <Photo src={image("florist", "atelier-shelf")} alt={SCENE_ALT.florist.space[lang]} round styles={s.space} />
         <div {...stylex.props(s.contactGrid)}>
           <div {...stylex.props(s.infoCard)}>
             <dl {...stylex.props(s.infoList)}>
@@ -139,6 +144,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 }
 
 const s = stylex.create({
+  space: { maxWidth: 640, marginInline: "auto", marginBlockEnd: 24 },
   hero: {
     paddingTop: { default: 56, "@media (max-width: 760px)": 36 },
     paddingBottom: { default: 64, "@media (max-width: 760px)": 40 },

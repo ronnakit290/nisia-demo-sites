@@ -7,6 +7,8 @@ import { Autocomplete, DateTimeField, TextField } from "@/components/fields";
 import { Calendar } from "@/components/Calendar";
 import { FormDialog, openDialog } from "@/components/Dialog";
 import { CLINIC_TEXT, type ClinicCategory } from "./content";
+import { Banknote, Clock, StickyNote } from "lucide-react";
+import { Tip } from "@/components/dash/widgets";
 
 type SavedBooking = {
   ref: string;
@@ -72,9 +74,9 @@ export function ClinicPriceTableClient({ lang }: { lang: Lang }) {
             <tr>
               <th {...stylex.props(s.th)}>{T.prices.colService[lang]}</th>
               <th {...stylex.props(s.th)}>{T.prices.colCategory[lang]}</th>
-              <th {...stylex.props(s.th)}>{T.prices.colDuration[lang]}</th>
-              <th {...stylex.props(s.thRight)}>{T.prices.colPrice[lang]}</th>
-              <th {...stylex.props(s.th)}>{T.prices.colNote[lang]}</th>
+              <th {...stylex.props(s.th)}><Tip label={T.prices.colDuration[lang]}><Clock size={17} aria-hidden /></Tip></th>
+              <th {...stylex.props(s.thRight)}><Tip label={T.prices.colPrice[lang]}><Banknote size={17} aria-hidden /></Tip></th>
+              <th {...stylex.props(s.th)}><Tip label={T.prices.colNote[lang]}><StickyNote size={17} aria-hidden /></Tip></th>
               <th {...stylex.props(s.thCenter)}>{T.prices.colAction[lang]}</th>
             </tr>
           </thead>

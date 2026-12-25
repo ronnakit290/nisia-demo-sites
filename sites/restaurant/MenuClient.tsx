@@ -7,7 +7,8 @@ import { Autocomplete, TextField } from "@/components/fields";
 import { Button, Grid } from "@/components/ui";
 import { money, type Lang } from "@/lib/i18n";
 import { DIET_FILTERS, DISH_CATEGORIES, REST_COPY, REST_DISHES, type Dish, type DishCategory } from "./content";
-import { DishArt } from "./RestaurantArt";
+import { Photo } from "@/components/Photo";
+import { itemImage } from "@/lib/dash/assets";
 
 const DISH_DIALOG = "restaurant-dish";
 
@@ -100,7 +101,7 @@ export function MenuClient({ lang }: { lang: Lang }) {
             <div key={d.id} className="reveal">
               <article {...stylex.props(s.card)}>
                 <div {...stylex.props(s.artWrap)}>
-                  <DishArt art={d.art} title={d.name[lang]} />
+                  <Photo src={itemImage("restaurant", d.id)} alt={d.name[lang]} styles={s.fill} />
                   {d.signature && <span {...stylex.props(s.sigBadge)}>{REST_COPY.tagSig[lang]}</span>}
                 </div>
                 <div {...stylex.props(s.body)}>
@@ -132,7 +133,7 @@ export function MenuClient({ lang }: { lang: Lang }) {
       <Dialog dialogKey={DISH_DIALOG} lang={lang} title={activeDish.name[lang]}>
         <div {...stylex.props(s.dlg)}>
           <div {...stylex.props(s.dlgArt)}>
-            <DishArt art={activeDish.art} title={activeDish.name[lang]} />
+            <Photo src={itemImage("restaurant", activeDish.id)} alt={activeDish.name[lang]} styles={s.fill} />
           </div>
           <p>{activeDish.detail[lang]}</p>
           <dl {...stylex.props(s.dl)}>
@@ -153,6 +154,7 @@ export function MenuClient({ lang }: { lang: Lang }) {
 }
 
 const s = stylex.create({
+  fill: { height: "100%" },
   stack: { display: "grid", gap: 20 },
   filters: {
     display: "grid", gap: 16, padding: 20,

@@ -6,7 +6,8 @@ import { Dialog, openDialog } from "@/components/Dialog";
 import { Button } from "@/components/ui";
 import type { Lang } from "@/lib/i18n";
 import { GALLERY_CATEGORIES, REST_COPY, REST_GALLERY, type GalleryCategory } from "./content";
-import { GalleryArt } from "./RestaurantArt";
+import { Photo } from "@/components/Photo";
+import { itemImage } from "@/lib/dash/assets";
 
 const GALLERY_DIALOG = "restaurant-gallery-view";
 
@@ -55,7 +56,7 @@ export function GalleryClient({ lang }: { lang: Lang }) {
               aria-label={item.title[lang]}
             >
               <div {...stylex.props(s.art)}>
-                <GalleryArt art={item.art} title={item.title[lang]} />
+                <Photo src={itemImage("restaurant", item.id)} alt={item.title[lang]} styles={s.fill} />
               </div>
               <div {...stylex.props(s.caption)}>
                 <strong {...stylex.props(s.tileTitle)}>{item.title[lang]}</strong>
@@ -69,7 +70,7 @@ export function GalleryClient({ lang }: { lang: Lang }) {
       <Dialog dialogKey={GALLERY_DIALOG} lang={lang} title={current.title[lang]}>
         <div {...stylex.props(s.lightbox)}>
           <div {...stylex.props(s.lightArt)}>
-            <GalleryArt art={current.art} title={current.title[lang]} />
+            <Photo src={itemImage("restaurant", current.id)} alt={current.title[lang]} styles={s.fill} />
           </div>
           <p {...stylex.props(s.lightCap)}>{current.caption[lang]}</p>
           <p {...stylex.props(s.lightNote)}>{current.note[lang]}</p>
@@ -97,6 +98,7 @@ export function GalleryClient({ lang }: { lang: Lang }) {
 }
 
 const s = stylex.create({
+  fill: { height: "100%" },
   stack: { display: "grid", gap: 22 },
   pills: { display: "flex", flexWrap: "wrap", gap: 8 },
   pill: {

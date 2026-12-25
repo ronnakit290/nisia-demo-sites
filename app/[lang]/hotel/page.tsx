@@ -6,8 +6,11 @@ import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
 import { LinkButton, Section } from "@/components/ui";
 import { AMENITIES, HOTEL_INFO, HT, ROOMS, buildHotelJsonLd } from "@/sites/hotel/content";
-import { AmenityIcon, ContourMapArt, HotelHeroArt, RoomArt } from "@/sites/hotel/HotelArt";
+import { AmenityIcon, ContourMapArt } from "@/sites/hotel/HotelArt";
 import { HotelBooking, HotelRoomPickerButton } from "@/sites/hotel/HotelBooking";
+import { Banner, Photo } from "@/components/Photo";
+import { image, itemImage } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "hotel");
@@ -53,10 +56,12 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </dl>
           </div>
           <div className={`rise ${stylex.props(s.heroArtFrame).className ?? ""}`}>
-            <HotelHeroArt lang={lang} />
+            <Photo src={image("hotel", "hero")} alt={SCENE_ALT.hotel.hero[lang]} w={1280} h={720} eager />
           </div>
         </div>
       </section>
+
+      <Banner src={image("hotel", "banner")} alt={SCENE_ALT.hotel.banner[lang]} />
 
       {/* Editorial Alternating Room Showcases (Server HTML) */}
       <Section id="rooms" title={HT.roomsTitle[lang]} lead={HT.roomsLead[lang]}>
@@ -64,7 +69,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           {ROOMS.map((room, i) => (
             <article key={room.id} className={`reveal ${stylex.props(s.roomRow, i % 2 === 1 && s.roomRowAlt).className ?? ""}`}>
               <div {...stylex.props(s.roomMedia, i % 2 === 1 && s.roomMediaAlt)}>
-                <RoomArt roomId={room.id} palette={room.palette} lang={lang} />
+                <Photo src={itemImage("hotel", room.id)} alt={room.name[lang]} />
               </div>
               <div {...stylex.props(s.roomBody)}>
                 <div {...stylex.props(s.roomTop)}>
@@ -196,18 +201,13 @@ const s = stylex.create({
   statLabel: { fontSize: 12, color: "var(--muted)" },
   statVal: { margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--brand)" },
   heroArtFrame: {
-    borderTopLeftRadius: 999,
-    borderTopRightRadius: 999,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    borderRadius: 24,
     overflow: "hidden",
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: "var(--line)",
     boxShadow: "0 24px 56px color-mix(in srgb, var(--brand) 14%, transparent)",
-    maxWidth: 420,
     width: "100%",
-    justifySelf: { default: "end", "@media (max-width: 860px)": "center" },
   },
   roomStack: { display: "grid", gap: 36 },
   roomRow: {

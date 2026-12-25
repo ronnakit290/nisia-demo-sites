@@ -5,8 +5,10 @@ import { getSite } from "@/lib/sites";
 import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
 import { SERVICES_TEXT } from "@/sites/services/content";
-import { WordbridgeHeroArt } from "@/sites/services/Artwork";
 import { ServiceSelectButton, ServicesWorkspaceClient } from "@/sites/services/Interactive";
+import { Banner, Photo } from "@/components/Photo";
+import { image, itemImage } from "@/lib/dash/assets";
+import { SCENE_ALT } from "@/lib/dash/alt";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return siteMetadata((await params).lang, "services");
@@ -97,11 +99,13 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               </div>
             </div>
             <div className={`rise ${stylex.props(s.heroArt).className ?? ""}`}>
-              <WordbridgeHeroArt title={T.hero.svgTitle[lang]} />
+              <Photo src={image("services", "hero")} alt={SCENE_ALT.services.hero[lang]} w={1280} h={720} eager round />
             </div>
           </div>
         </div>
       </section>
+
+      <Banner src={image("services", "banner")} alt={SCENE_ALT.services.banner[lang]} />
 
       {/* I. Services Editorial Ledger */}
       <section id="services" {...stylex.props(s.section)}>
@@ -117,6 +121,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             {T.services.items.map((sv) => (
               <article key={sv.id} className={`reveal ${stylex.props(s.ledgerItem).className ?? ""}`}>
                 <div {...stylex.props(s.itemMain)}>
+                  <Photo src={itemImage("services", sv.id)} alt={sv.name[lang]} round styles={s.thumb} />
                   <span {...stylex.props(s.itemCode)}>{sv.code}</span>
                   <div>
                     <h3 {...stylex.props(s.h3)}>{sv.name[lang]}</h3>
@@ -150,6 +155,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <p {...stylex.props(s.lead)}>{T.process.lead[lang]}</p>
             </div>
           </div>
+          <Photo src={image("services", "office-lounge")} alt={SCENE_ALT.services.space[lang]} round styles={s.space} />
           <ol {...stylex.props(s.processGrid)}>
             {T.process.steps.map((st) => (
               <li key={st.num} className={`reveal ${stylex.props(s.processStep).className ?? ""}`}>
@@ -187,6 +193,8 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
 }
 
 const s = stylex.create({
+  thumb: { width: 96, flexShrink: 0 },
+  space: { maxWidth: 640, marginInline: "auto", marginBlockEnd: 24 },
   hero: {
     paddingBlock: { default: 52, "@media (max-width: 700px)": 32 },
     paddingInline: 20,

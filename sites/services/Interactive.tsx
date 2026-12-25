@@ -8,6 +8,8 @@ import { Autocomplete, DateTimeField, TextField } from "@/components/fields";
 import { Calendar } from "@/components/Calendar";
 import { FormDialog, openDialog } from "@/components/Dialog";
 import { SERVICES_TEXT, type DocTypeId, type PairId, type UrgencyId } from "./content";
+import { Banknote, Clock, FileText, Files, Languages } from "lucide-react";
+import { Tip } from "@/components/dash/widgets";
 
 type SavedRequest = {
   ref: string;
@@ -216,11 +218,11 @@ export function ServicesWorkspaceClient({ lang }: { lang: Lang }) {
                 <strong {...stylex.props(s.ledgerPrice)}>{money(est.total, lang)}</strong>
               </div>
               <dl {...stylex.props(s.ledgerDl)}>
-                <div {...stylex.props(s.ledgerRow)}><dt>{T.pricing.docTypeLabel[lang]}</dt><dd>{docName}</dd></div>
-                <div {...stylex.props(s.ledgerRow)}><dt>{T.pricing.pairLabel[lang]}</dt><dd>{pairName}</dd></div>
-                <div {...stylex.props(s.ledgerRow)}><dt>{T.pricing.pagesLabel[lang]}</dt><dd>{est.pages}</dd></div>
-                <div {...stylex.props(s.ledgerRow)}><dt>{T.pricing.perPage[lang]}</dt><dd>{money(est.unitRate, lang)}</dd></div>
-                <div {...stylex.props(s.ledgerRow)}><dt>{T.pricing.estDays[lang]}</dt><dd>{est.estDays} {T.pricing.daysUnit[lang]}</dd></div>
+                <div {...stylex.props(s.ledgerRow)}><dt><Tip label={T.pricing.docTypeLabel[lang]}><FileText size={17} aria-hidden /></Tip></dt><dd>{docName}</dd></div>
+                <div {...stylex.props(s.ledgerRow)}><dt><Tip label={T.pricing.pairLabel[lang]}><Languages size={17} aria-hidden /></Tip></dt><dd>{pairName}</dd></div>
+                <div {...stylex.props(s.ledgerRow)}><dt><Tip label={T.pricing.pagesLabel[lang]}><Files size={17} aria-hidden /></Tip></dt><dd>{est.pages}</dd></div>
+                <div {...stylex.props(s.ledgerRow)}><dt><Tip label={T.pricing.perPage[lang]}><Banknote size={17} aria-hidden /></Tip></dt><dd>{money(est.unitRate, lang)}</dd></div>
+                <div {...stylex.props(s.ledgerRow)}><dt><Tip label={T.pricing.estDays[lang]}><Clock size={17} aria-hidden /></Tip></dt><dd>{est.estDays} {T.pricing.daysUnit[lang]}</dd></div>
               </dl>
               <button
                 type="button"

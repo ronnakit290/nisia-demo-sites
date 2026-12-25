@@ -27,7 +27,11 @@ import {
   type PropertyType,
   type SortKey,
 } from "./content";
-import { EmptySearchIcon, ListingArt } from "./PropertyArt";
+import { EmptySearchIcon } from "./PropertyArt";
+import { Photo } from "@/components/Photo";
+import { itemImage } from "@/lib/dash/assets";
+import { Eye } from "lucide-react";
+import { Tip } from "@/components/dash/widgets";
 
 const STORAGE_KEY = "nisia-demo-property-visits";
 
@@ -263,7 +267,7 @@ export function PropertyExplorer({ lang }: { lang: Lang }) {
             {filtered.map((p) => (
               <article key={p.id} className={`reveal ${stylex.props(s.card).className ?? ""}`}>
                 <button type="button" onClick={() => openPropertyDetail(p)} {...stylex.props(s.cardMediaBtn)}>
-                  <ListingArt variant={p.art} accent={p.accent} title={p.title[lang]} />
+                  <Photo src={itemImage("property", p.id)} alt={p.title[lang]} />
                   <span {...stylex.props(s.badgeRow)}>
                     <span {...stylex.props(s.statusBadge, p.status === "new" && s.statusNew, p.status === "featured" && s.statusFeat)}>
                       {STATUS_LABELS[p.status][lang]}
@@ -290,7 +294,7 @@ export function PropertyExplorer({ lang }: { lang: Lang }) {
                     {p.landSqWah > 0 && <span>{p.landSqWah} {PT.wahUnit[lang]}</span>}
                   </div>
                   <div {...stylex.props(s.cardActions)}>
-                    <Button variant="ghost" onClick={() => openPropertyDetail(p)}>{PT.viewDetail[lang]}</Button>
+                    <Tip label={PT.viewDetail[lang]} onClick={() => openPropertyDetail(p)}><Eye size={18} aria-hidden /></Tip>
                     <Button onClick={() => startViewing(p)}>{PT.bookVisit[lang]}</Button>
                   </div>
                 </div>
@@ -373,7 +377,7 @@ export function PropertyExplorer({ lang }: { lang: Lang }) {
       <Dialog dialogKey="property-detail" lang={lang} title={`${activeDetail.code} • ${TYPE_LABELS[activeDetail.type][lang]}`}>
         <div {...stylex.props(s.detailWrap)}>
           <div {...stylex.props(s.detailArt)}>
-            <ListingArt variant={activeDetail.art} accent={activeDetail.accent} title={activeDetail.title[lang]} />
+            <Photo src={itemImage("property", activeDetail.id)} alt={activeDetail.title[lang]} />
           </div>
           <div {...stylex.props(s.detailTop)}>
             <span {...stylex.props(s.statusBadge, activeDetail.status === "new" && s.statusNew, activeDetail.status === "featured" && s.statusFeat)}>
@@ -585,7 +589,7 @@ const s = stylex.create({
     borderBottomStyle: "solid",
     borderBottomColor: "var(--line)",
   },
-  cardActions: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: "auto", paddingTop: 4 },
+  cardActions: { display: "grid", gridTemplateColumns: "auto 1fr", alignItems: "center", gap: 8, marginTop: "auto", paddingTop: 4 },
   emptyBox: {
     backgroundColor: "var(--surface)",
     borderWidth: 1,
