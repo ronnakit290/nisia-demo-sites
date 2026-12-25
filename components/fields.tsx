@@ -54,20 +54,23 @@ export function Autocomplete({ lang, label, options, value, onChange, required, 
     <div {...stylex.props(s.field, inline && s.inline)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQuery(null); } }}>
       <label htmlFor={id} {...stylex.props(s.label, inline && s.nowrap)}>{label}{required && " *"}</label>
       <div {...stylex.props(s.box)}>
-        <input
-          ref={input} id={id} role="combobox" aria-activedescendant={open && list[at] ? `${id}-${at}` : undefined} aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off"
-          value={query ?? selected?.label ?? ""} placeholder={placeholder}
-          onFocus={show} onClick={() => { if (!open) show(); }}
-          onChange={(e) => { setQuery(e.target.value); setOpen(true); setAt(0); }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") { e.preventDefault(); if (open) setAt(Math.max(0, Math.min(at + 1, list.length - 1))); else show(); }
-            else if (e.key === "ArrowUp") { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
-            else if (e.key === "Enter" && open && list[at]) { e.preventDefault(); pick(list[at]); }
-            else if (e.key === "Escape" && open) { e.preventDefault(); close(); }
-          }}
-          {...stylex.props(s.input, s.combo, inline && s.small)}
-        />
-        <ChevronDown size={18} aria-hidden {...stylex.props(s.chevron, open && s.flip)} />
+        {/* The arrow is placed against the input only, never against the list below it. */}
+        <div {...stylex.props(s.control)}>
+          <input
+            ref={input} id={id} role="combobox" aria-activedescendant={open && list[at] ? `${id}-${at}` : undefined} aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off"
+            value={query ?? selected?.label ?? ""} placeholder={placeholder}
+            onFocus={show} onClick={() => { if (!open) show(); }}
+            onChange={(e) => { setQuery(e.target.value); setOpen(true); setAt(0); }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); if (open) setAt(Math.max(0, Math.min(at + 1, list.length - 1))); else show(); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
+              else if (e.key === "Enter" && open && list[at]) { e.preventDefault(); pick(list[at]); }
+              else if (e.key === "Escape" && open) { e.preventDefault(); close(); }
+            }}
+            {...stylex.props(s.input, s.combo, inline && s.small)}
+          />
+          <ChevronDown size={18} aria-hidden {...stylex.props(s.chevron, open && s.flip)} />
+        </div>
         {mounted && (
           <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, inline && s.floating, leaving && s.leaving)}>
             {list.map((o, i) => (
@@ -134,6 +137,7 @@ const s = stylex.create({
   area: { resize: "vertical" },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
   box: { position: "relative", flexGrow: 1, minWidth: 0 },
+  control: { position: "relative" },
   combo: { paddingInlineEnd: 38, outline: { default: null, ":focus-visible": "none" }, borderColor: { default: "var(--line)", ":focus": "var(--brand)" }, boxShadow: { default: "none", ":focus": "0 0 0 1px var(--brand)" } },
   small: { minHeight: 40 },
   nowrap: { whiteSpace: "nowrap" },
