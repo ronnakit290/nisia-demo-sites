@@ -1,3 +1,4 @@
+import { Hero3D } from "@/components/hero3d/Hero3D";
 import { Camera, Flower2, Ribbon } from "lucide-react";
 import * as stylex from "@stylexjs/stylex";
 import { JsonLd } from "@/components/JsonLd";
@@ -68,7 +69,9 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </ul>
           </div>
           <div className="rise">
-            <Photo src={image("florist", "hero")} alt={SCENE_ALT.florist.hero[lang]} w={1280} h={720} eager round />
+            <Hero3D site="florist" lang={lang} label={SCENE_ALT.florist.hero[lang]}>
+              <Photo src={image("florist", "hero")} alt={SCENE_ALT.florist.hero[lang]} w={1280} h={720} eager round />
+            </Hero3D>
           </div>
         </div>
       </section>

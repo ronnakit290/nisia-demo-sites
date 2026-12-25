@@ -1,3 +1,4 @@
+import { Hero3D } from "@/components/hero3d/Hero3D";
 import { ArrowRight } from "lucide-react";
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
@@ -47,7 +48,9 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </div>
           </div>
           <div className="rise" {...stylex.props(s.heroArt)}>
-            <Photo src={image("restaurant", "hero")} alt={SCENE_ALT.restaurant.hero[lang]} w={1280} h={720} eager round />
+            <Hero3D site="restaurant" lang={lang} label={SCENE_ALT.restaurant.hero[lang]}>
+              <Photo src={image("restaurant", "hero")} alt={SCENE_ALT.restaurant.hero[lang]} w={1280} h={720} eager round />
+            </Hero3D>
           </div>
         </div>
       </section>

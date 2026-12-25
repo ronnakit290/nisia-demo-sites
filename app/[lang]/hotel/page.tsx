@@ -1,3 +1,4 @@
+import { Hero3D } from "@/components/hero3d/Hero3D";
 import * as stylex from "@stylexjs/stylex";
 import { asLang, money } from "@/lib/i18n";
 import { BASE_URL, pathOf, siteMetadata } from "@/lib/seo";
@@ -56,7 +57,9 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
             </dl>
           </div>
           <div className={`rise ${stylex.props(s.heroArtFrame).className ?? ""}`}>
-            <Photo src={image("hotel", "hero")} alt={SCENE_ALT.hotel.hero[lang]} w={1280} h={720} eager />
+            <Hero3D site="hotel" lang={lang} label={SCENE_ALT.hotel.hero[lang]}>
+              <Photo src={image("hotel", "hero")} alt={SCENE_ALT.hotel.hero[lang]} w={1280} h={720} eager />
+            </Hero3D>
           </div>
         </div>
       </section>
