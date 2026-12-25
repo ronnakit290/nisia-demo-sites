@@ -1,6 +1,7 @@
 "use client";
 import * as stylex from "@stylexjs/stylex";
-import { useId, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { l, type Lang } from "@/lib/i18n";
 import { DEFAULT_FORMAT, formatDateTime, pad, type DateTimeType } from "@/lib/datetime";
 import { Calendar } from "./Calendar";
@@ -26,43 +27,58 @@ export function TextField({ label, value, onChange, required, multiline, inputMo
 
 export type Option = { value: string; label: string };
 
-/** Searchable select. Use this instead of <select>. */
-export function Autocomplete({ lang, label, options, value, onChange, required, placeholder }: {
+/** Searchable select. Use this instead of the native select element. */
+export function Autocomplete({ lang, label, options, value, onChange, required, placeholder, inline }: {
   lang: Lang; label: string; options: Option[]; value: string; onChange: (v: string) => void; required?: boolean; placeholder?: string;
+  /** Toolbar layout: label beside the box and a list that floats over the page. */
+  inline?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  // null until the person types: the box keeps showing the current value while the list is open.
+  const [query, setQuery] = useState<string | null>(null);
   const [at, setAt] = useState(0);
   const selected = options.find((o) => o.value === value);
-  const list = options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()));
-  const pick = (o: Option) => { onChange(o.value); setOpen(false); setQuery(""); };
+  const list = options.filter((o) => o.label.toLowerCase().includes((query ?? "").trim().toLowerCase()));
+  const input = useRef<HTMLInputElement>(null);
+  // Keep the label selected after closing so that typing replaces it instead of appending to it.
+  const show = () => { setOpen(true); setAt(Math.max(0, options.findIndex((o) => o.value === value))); requestAnimationFrame(() => input.current?.select()); };
+  const close = () => { setOpen(false); setQuery(null); requestAnimationFrame(() => input.current?.select()); };
+  const pick = (o: Option) => { onChange(o.value); close(); };
+  useEffect(() => {
+    if (open) (document.getElementById(`${id}-${at}`) ?? document.getElementById(`${id}-list`))?.scrollIntoView({ block: "nearest" });
+  }, [open, at, id]);
   return (
-    <div {...stylex.props(s.field)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQuery(""); } }}>
-      <label htmlFor={id} {...stylex.props(s.label)}>{label}{required && " *"}</label>
-      <input
-        id={id} role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off"
-        value={open ? query : (selected?.label ?? "")} placeholder={selected?.label ?? placeholder}
-        onFocus={() => { setOpen(true); setAt(0); }} onClick={() => setOpen(true)}
-        onChange={(e) => { setQuery(e.target.value); setOpen(true); setAt(0); }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setAt(Math.min(at + 1, list.length - 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
-          else if (e.key === "Enter" && open && list[at]) { e.preventDefault(); pick(list[at]); }
-          else if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); }
-        }}
-        {...stylex.props(s.input)}
-      />
-      {open && (
-        <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list)}>
-          {list.map((o, i) => (
-            <li key={o.value} role="option" aria-selected={o.value === value}>
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} {...stylex.props(s.option, i === at && s.optionAt)}>{o.label}</button>
-            </li>
-          ))}
-          {!list.length && <li {...stylex.props(s.none)}>{T.none[lang]}</li>}
-        </ul>
-      )}
+    <div {...stylex.props(s.field, inline && s.inline)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQuery(null); } }}>
+      <label htmlFor={id} {...stylex.props(s.label, inline && s.nowrap)}>{label}{required && " *"}</label>
+      <div {...stylex.props(s.box)}>
+        <input
+          ref={input} id={id} role="combobox" aria-activedescendant={open && list[at] ? `${id}-${at}` : undefined} aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off"
+          value={query ?? selected?.label ?? ""} placeholder={placeholder}
+          onFocus={show} onClick={() => { if (!open) show(); }}
+          onChange={(e) => { setQuery(e.target.value); setOpen(true); setAt(0); }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") { e.preventDefault(); if (open) setAt(Math.max(0, Math.min(at + 1, list.length - 1))); else show(); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
+            else if (e.key === "Enter" && open && list[at]) { e.preventDefault(); pick(list[at]); }
+            else if (e.key === "Escape" && open) { e.preventDefault(); close(); }
+          }}
+          {...stylex.props(s.input, s.combo, inline && s.small)}
+        />
+        <ChevronDown size={18} aria-hidden {...stylex.props(s.chevron, open && s.flip)} />
+        {open && (
+          <ul id={`${id}-list`} role="listbox" {...stylex.props(s.pop, s.list, inline && s.floating)}>
+            {list.map((o, i) => (
+              <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
+                <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} {...stylex.props(s.option, i === at && s.optionAt, o.value === value && s.optionOn)}>
+                  <span>{o.label}</span>{o.value === value && <Check size={16} aria-hidden />}
+                </button>
+              </li>
+            ))}
+            {!list.length && <li {...stylex.props(s.none)}>{T.none[lang]}</li>}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
@@ -113,10 +129,19 @@ const s = stylex.create({
   label: { fontSize: 14, fontWeight: 600 },
   input: { width: "100%", minHeight: 46, paddingInline: 14, paddingBlock: 8, fontSize: 16, borderRadius: 12, borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "var(--surface)", color: "var(--ink)" },
   area: { resize: "vertical" },
+  inline: { flexDirection: "row", alignItems: "center", gap: 8 },
+  box: { position: "relative", flexGrow: 1, minWidth: 0 },
+  combo: { paddingInlineEnd: 38, outline: { default: null, ":focus-visible": "none" }, borderColor: { default: "var(--line)", ":focus": "var(--brand)" }, boxShadow: { default: "none", ":focus": "0 0 0 1px var(--brand)" } },
+  small: { minHeight: 40 },
+  nowrap: { whiteSpace: "nowrap" },
+  chevron: { position: "absolute", insetInlineEnd: 12, top: "50%", marginTop: -9, color: "var(--muted)", pointerEvents: "none", transition: "transform 200ms" },
+  flip: { transform: "rotate(180deg)" },
+  floating: { position: "absolute", top: "100%", insetInline: 0, zIndex: 40, boxShadow: "0 12px 32px rgba(0,0,0,0.16)" },
+  optionOn: { fontWeight: 700 },
   trigger: { textAlign: "start" },
   pop: { borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", borderRadius: 14, backgroundColor: "var(--surface)", animation: "rise 180ms both" },
-  list: { maxHeight: 220, overflowY: "auto", padding: 6 },
-  option: { width: "100%", textAlign: "start", minHeight: 40, paddingInline: 10, borderWidth: 0, borderRadius: 8, backgroundColor: { default: "transparent", ":hover": "color-mix(in srgb, var(--brand) 12%, transparent)" } },
+  list: { marginTop: 6, maxHeight: 220, overflowY: "auto", padding: 6, scrollMarginBottom: 96 },
+  option: { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "start", minHeight: 40, paddingInline: 10, borderWidth: 0, borderRadius: 8, backgroundColor: { default: "transparent", ":hover": "color-mix(in srgb, var(--brand) 12%, transparent)" } },
   optionAt: { backgroundColor: "color-mix(in srgb, var(--brand) 16%, transparent)" },
   none: { padding: 10, color: "var(--muted)" },
   panel: { padding: 10, display: "grid", gap: 10 },

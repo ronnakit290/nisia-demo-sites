@@ -59,23 +59,23 @@ export function Dialog({ dialogKey, lang, title, children }: { dialogKey: string
  * Dialog that accepts data: "Details" tab, then "Summary" tab, then confirm.
  * `missing` true blocks moving on. `onConfirm` runs once on confirm.
  */
-export function FormDialog({ dialogKey, lang, title, missing, summary, onConfirm, children }: {
-  dialogKey: string; lang: Lang; title: string; missing: boolean; summary: [string, React.ReactNode][]; onConfirm?: () => void; children: React.ReactNode;
+export function FormDialog({ dialogKey, lang, title, missing, summary, done, onConfirm, children }: {
+  dialogKey: string; lang: Lang; title: string; missing: boolean; summary: [string, React.ReactNode][]; done?: string; onConfirm?: () => void; children: React.ReactNode;
 }) {
   return (
     <Dialog dialogKey={dialogKey} lang={lang} title={title}>
-      <Steps lang={lang} missing={missing} summary={summary} onConfirm={onConfirm}>{children}</Steps>
+      <Steps lang={lang} missing={missing} summary={summary} done={done} onConfirm={onConfirm}>{children}</Steps>
     </Dialog>
   );
 }
 
-function Steps({ lang, missing, summary, onConfirm, children }: { lang: Lang; missing: boolean; summary: [string, React.ReactNode][]; onConfirm?: () => void; children: React.ReactNode }) {
+function Steps({ lang, missing, summary, done, onConfirm, children }: { lang: Lang; missing: boolean; summary: [string, React.ReactNode][]; done?: string; onConfirm?: () => void; children: React.ReactNode }) {
   const [step, setStep] = useState<"fill" | "review" | "done">("fill");
   const [warn, setWarn] = useState(false);
   const go = () => { if (missing) setWarn(true); else { setWarn(false); setStep("review"); } };
   if (step === "done") return (
     <>
-      <p role="status" {...stylex.props(s.done)}><CircleCheck size={20} aria-hidden /> {T.done[lang]}</p>
+      <p role="status" {...stylex.props(s.done)}><CircleCheck size={20} aria-hidden /> {done ?? T.done[lang]}</p>
       <Button onClick={closeDialog}>{T.close[lang]}</Button>
     </>
   );

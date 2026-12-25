@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { BUSINESSES } from "../lib/dash";
-import { addRow, advance, seedRows, t } from "../lib/dash/types";
+import { addRow, advance, editRow, monthly, removeRow, same, seedRows, t } from "../lib/dash/types";
 import { LANGS } from "../lib/i18n";
 import { SITES } from "../lib/sites";
 
@@ -61,5 +61,23 @@ describe("business dashboards", () => {
     let rows = seedRows(BUSINESSES.clinic.modules, "2026-01-15");
     rows = addRow(addRow(rows, "pos", {}), "pos", {});
     expect(new Set(rows.pos.map((r) => r.id)).size).toBe(rows.pos.length);
+  });
+
+  test("renaming a record updates references, deleting removes only that record", () => {
+    const { modules } = BUSINESSES.clinic;
+    const rows = seedRows(modules, "2026-01-15");
+    const customer = rows.customers[0];
+    const refs = (all: typeof rows, name: unknown) => modules.flatMap((m) => m.fields.filter((f) => f.ref === "customers").flatMap((f) => all[m.id].filter((r) => same(r.v[f.key], name as string))));
+    const before = refs(rows, customer.v.name).length;
+    expect(before).toBeGreaterThan(0);
+    const renamed = editRow(rows, modules, "customers", customer.id, { ...customer.v, name: "New name" });
+    expect(refs(renamed, "New name").length).toBe(before);
+    const removed = removeRow(renamed, "customers", customer.id);
+    expect(removed.customers.length).toBe(rows.customers.length - 1);
+  });
+
+  test("loan instalment", () => {
+    expect(monthly(3_000_000, 6, 30)).toBe(17987);
+    expect(monthly(12000, 0, 1)).toBe(1000);
   });
 });

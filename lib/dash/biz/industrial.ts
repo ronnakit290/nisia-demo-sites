@@ -1,5 +1,6 @@
+import { m, flow } from "./short";
 import { addRow, f, mod, num, patchRow, same, statuses, t, type Business, type Module, type Row, type Rows } from "../types";
-import { customerRef, customers, documents, events } from "../shared";
+import { customerRef, customers, documents, events, ledger } from "../shared";
 
 const C1 = "บจก.ไทยเจริญฟู้ด|Thai Charoen Foods|泰昌食品";
 const C2 = "หจก.สยามแพ็ค|Siam Pack|暹罗包装";
@@ -141,5 +142,12 @@ export const industrial: Business = {
       statuses: statuses(["ใกล้หมดอายุ|Expiring|即将到期", "warn"], ["ต่ออายุแล้ว|Renewed|已续期", "good"]), calendar: true,
       seed: [[0, "SC-104", C1, "ดูแลสายพานรายไตรมาส|Quarterly conveyor care|输送线季度维护", "@20"], [1, "WR-221", C3, "ประกันงานเชื่อม|Weld warranty|焊接质保", "@210"]],
     }),
+    m("addon", "salesorders|clipboard", "ใบสั่งขาย|Sales orders|销售订单", "คำสั่งซื้อที่ยืนยันแล้วและวันนัดส่ง|Confirmed orders and delivery dates|已确认订单与交货日期",
+      ["no:text:เลขที่|No.|单号", customerRef(), "amount:money:ยอดเงิน|Amount|金额", "date:date:นัดส่ง|Delivery|交货日"], flow.todo, [[1, "SO-2601", C1, "240000", "@6"], [0, "SO-2602", C2, "86000", "@14"]]),
+    m("addon", "planning|calendar", "วางแผนการผลิต|Production planning|生产排程", "จัดคิวงานตามเครื่องจักรและวันเริ่ม|Schedule jobs by machine and start date|按设备与开工日排程",
+      ["job:text:งาน|Job|任务", "machine:text:เครื่องจักร|Machine|设备", "hours:number:ชั่วโมง|Hours|工时", "date:date:วันเริ่ม|Start|开工日"], flow.todo, [[0, "ตัดแผ่นโครงสายพาน|Cut conveyor frame plates|切割输送架板材", "เลเซอร์ 1|Laser 1|激光机1", "6", "@1"], [1, "กลึงเพลาขับ|Turn drive shaft|车削传动轴", "เครื่องกลึง L-03|Lathe L-03|车床L-03", "4", "@0"]]),
+    m("addon", "hr|users", "บุคลากรและการเข้างาน|Staff and attendance|员工与考勤", "ลางาน ล่วงเวลา และผู้อนุมัติ|Leave, overtime and approval|请假、加班与审批",
+      ["name:text:พนักงาน|Employee|员工", "request:text:คำขอ|Request|申请", "date:date:วันที่|Date|日期"], flow.check, [[0, "ช่างเอก (สมมติ)|Ek (fictional)|Ek（虚构）", "ล่วงเวลา 3 ชั่วโมง|3 hours overtime|加班3小时", "@0"]]),
+    ledger([[1, "รับเงินมัดจำงานสายพาน|Deposit for conveyor job|输送线订金", "รายรับ|Income|收入", "24000", "@-1"], [0, "ซื้อเหล็กแผ่น|Steel plate purchase|钢板采购", "รายจ่าย|Expense|支出", "7800", "@0"]]),
   ],
 };

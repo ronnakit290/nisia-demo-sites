@@ -1,5 +1,5 @@
 import { num, patchRow, t, type Business } from "../types";
-import { customerRef, customers, documents, events } from "../shared";
+import { customerRef, customers, documents, events, ledger } from "../shared";
 import { flow, m } from "./short";
 
 const C1 = "คุณแก้ว (สมมติ)|Kaew (fictional)|Kaew（虚构）";
@@ -47,5 +47,8 @@ export const florist: Business = {
       ["message:text:ข้อความ|Text|文字", "copies:number:จำนวน|Copies|份数"], flow.todo, [[0, "ด้วยรักและอาลัย|With deepest sympathy|沉痛悼念", "1"]]),
     m("addon", "monthly|calendar", "ลูกค้าองค์กรวางบิลรายเดือน|Monthly corporate billing|企业月结", "รวมยอดรายเดือนของลูกค้าประจำ|Monthly totals for regular accounts|固定客户月度汇总",
       [customerRef(), "amount:money:ยอดรวม|Total|合计", "date:date:วันวางบิล|Billing date|结算日"], flow.pay, [[0, C2, "7400", "@6"]]),
+    m("addon", "partners|handshake", "ร้านเครือข่ายต่างพื้นที่|Partner florists|合作花店", "ส่งต่อออเดอร์นอกพื้นที่ให้ร้านพันธมิตร|Pass out-of-area orders to partners|区域外订单转给合作花店",
+      ["name:text:ร้าน|Shop|花店", "area:text:พื้นที่|Area|区域", "fee:money:ค่าดำเนินการ|Fee|服务费"], flow.on, [[1, "ร้านพันธมิตรตัวอย่าง|Sample partner shop|示例合作花店", "เชียงใหม่|Chiang Mai|清迈", "150"]]),
+    ledger([[1, "รับชำระออเดอร์พวงหรีด|Wreath order payment|花圈订单收款", "รายรับ|Income|收入", "24000", "@-1"], [0, "ซื้อดอกไม้จากตลาด|Flowers from the market|市场进花", "รายจ่าย|Expense|支出", "7800", "@0"]]),
   ],
 };

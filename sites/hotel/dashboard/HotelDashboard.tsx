@@ -294,7 +294,7 @@ export function HotelDashboard({ lang }: { lang: Lang }) {
           </div>
 
           {selectedBooking && (
-            <div {...stylex.props(s.detailBar)}>
+            <div key={selectedBooking.id} ref={(el) => el?.scrollIntoView({ block: "nearest" })} {...stylex.props(s.detailBar)}>
               <div {...stylex.props(s.rowInfo)}>
                 <div {...stylex.props(s.rowTop)}>
                   <strong>{selectedBooking.roomCode} · {selectedBooking.guestName[lang]}</strong>
@@ -438,7 +438,7 @@ const s = stylex.create({
   bookReserved: { backgroundColor: "#dbe8fd", color: "#173e86", borderColor: "#93c5fd" },
   bookSelected: { outline: "2px solid var(--accent)" },
   bookText: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  detailBar: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 14, borderRadius: 12, backgroundColor: "color-mix(in srgb, var(--brand) 8%, var(--surface))", borderWidth: 1, borderStyle: "solid", borderColor: "var(--brand)", animation: "fade 200ms both" },
+  detailBar: { scrollMarginBottom: 96, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 14, borderRadius: 12, backgroundColor: "color-mix(in srgb, var(--brand) 8%, var(--surface))", borderWidth: 1, borderStyle: "solid", borderColor: "var(--brand)", animation: "fade 200ms both" },
   btnGroup: { display: "flex", flexWrap: "wrap", gap: 8 },
   colBox: { display: "grid", gap: 10, padding: 12, borderRadius: 14, backgroundColor: "var(--bg)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)" },
   colHead: { display: "flex", alignItems: "center", justifyContent: "space-between" },

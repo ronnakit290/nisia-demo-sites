@@ -12,12 +12,12 @@ Routes: `/{th|en|zh}/{industrial|clinic|services|hotel|property|florist|restaura
 ## Dashboards
 `/{lang}/<business>/dashboard/` for each of the seven. Sample data is generated in the browser and kept in localStorage; "Reset demo" restores it.
 
-Each has a grouped menu (core system, add-ons that can be turned on and off, role permissions) driven by `lib/dash/biz/<business>.ts`. The "Workboard" screen is the trade-specific board from `sites/<business>/dashboard` and keeps its own sample data.
+Each has a grouped menu (core system, add-ons that can be turned on and off, role permissions) driven by `lib/dash/biz/<business>.ts`. Every module supports add, edit and delete. All choosers use the searchable `Autocomplete`; a test forbids native `<select>`. The "Workboard" screen is the trade-specific board from `sites/<business>/dashboard` and keeps its own sample data.
 
 ## Deploy
 Every push to `main` builds a static export and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Not done
-No database, server, sign-in or real LINE/email sending. Dashboards are front-end demos only: role permissions only hide menus, records cannot be edited or deleted, and external services (booking channels, couriers, delivery platforms, messaging) are not connected.
+No database, server, sign-in or real LINE/email sending. Dashboards are front-end demos only: role permissions only hide menus, added, edited and deleted records stay in this browser and are rebuilt each new day, and external services (booking channels, couriers, delivery platforms, messaging) are not connected.
 
 Fonts: Noto Sans Thai, SIL Open Font License 1.1.

@@ -4,15 +4,15 @@ import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, Bed, BookOpen, Boxes, Briefcase, Building2, Calculator, CalendarDays, ChartColumn, ChefHat, CircleCheck,
   Clock, ClipboardList, CreditCard, DoorOpen, Factory, FileText, Flower2, Folder, Gift, Globe, Handshake, Image as ImageIcon,
-  Languages, LayoutDashboard, LayoutGrid, Menu as MenuIcon, MessageCircle, Percent, Phone, Plus, Printer, Puzzle, Receipt, RotateCcw,
-  Search, ShieldCheck, ShoppingCart, Signature, Sparkles, Target, Ticket, Truck, Users, Utensils, Wallet, Wrench, type LucideIcon,
+  Languages, LayoutDashboard, LayoutGrid, Menu as MenuIcon, MessageCircle, Pencil, Percent, Phone, Plus, Printer, Puzzle, Receipt, RotateCcw,
+  Search, ShieldCheck, ShoppingCart, Signature, Sparkles, Target, Ticket, Trash2, Truck, Users, Utensils, Wallet, Wrench, type LucideIcon,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Calendar } from "@/components/Calendar";
 import { closeDialog, Dialog, FormDialog, openDialog } from "@/components/Dialog";
 import { Autocomplete, DateTimeField, TextField } from "@/components/fields";
 import { BUSINESSES } from "@/lib/dash";
-import { addRow, advance, num, same, seedRows, t, text, type Module, type Row, type Rows, type Value } from "@/lib/dash/types";
+import { addRow, advance, editRow, num, removeRow, same, seedRows, t, text, type Module, type Row, type Rows, type Value } from "@/lib/dash/types";
 import { DEFAULT_FORMAT, formatDateTime } from "@/lib/datetime";
 import { useDemoState } from "@/lib/demo-store";
 import { LANGS, LANG_LABEL, l, money, type Lang } from "@/lib/i18n";
@@ -48,6 +48,22 @@ const T = {
   open: l("งานค้าง", "Open", "待处理"), upcoming: l("กำหนดการถัดไป", "Coming up", "近期日程"), nothing: l("ไม่มีกำหนดการ", "Nothing scheduled", "暂无日程"),
   dayItems: l("รายการวันที่", "Items on", "当日事项"), pickDay: l("เลือกวันที่มีตัวเลขเพื่อดูรายการ", "Pick a numbered day to see its items", "选择带数字的日期查看事项"),
   loading: l("กำลังโหลดข้อมูลตัวอย่าง", "Loading sample data", "正在加载示例数据"),
+};
+
+const R = {
+  edit: l("แก้ไข", "Edit", "编辑"), del: l("ลบ", "Delete", "删除"), cancel: l("ยกเลิก", "Cancel", "取消"),
+  delTitle: l("ยืนยันการลบ", "Confirm delete", "确认删除"), delNote: l("รายการนี้จะถูกลบออกจากข้อมูลตัวอย่าง กดรีเซ็ตเดโมเพื่อเริ่มใหม่ได้", "This removes the sample record. Reset demo restores the sample data.", "将删除该示例记录，可通过重置演示恢复。"),
+  saved: l("บันทึกแล้ว (ข้อมูลตัวอย่างในเบราว์เซอร์นี้)", "Saved (sample data in this browser)", "已保存（仅本浏览器的示例数据）"),
+  total: l("รวม", "Total", "合计"),
+};
+
+/** Phone footer labels for menus whose full name does not fit. */
+const SHORT: Record<string, ReturnType<typeof l>> = {
+  workorders: l("ใบสั่งงาน", "Jobs", "工单"), stock: l("คลัง", "Stock", "库存"), appointments: l("นัดหมาย", "Visits", "预约"),
+  records: l("เวชระเบียน", "Records", "病历"), projects: l("งาน", "Jobs", "项目"), linguists: l("ผู้แปล", "Linguists", "译员"),
+  bookings: l("การจอง", "Bookings", "预订"), rooms: l("ห้องพัก", "Rooms", "房态"), leads: l("ลีด", "Leads", "线索"),
+  listings: l("ทรัพย์", "Listings", "房源"), orders: l("ออเดอร์", "Orders", "订单"), delivery: l("จัดส่ง", "Delivery", "配送"),
+  kitchen: l("ครัว", "Kitchen", "后厨"), overview: l("ภาพรวม", "Home", "总览"), calendar: l("ปฏิทิน", "Calendar", "日历"),
 };
 
 const EVENT = "demo:screen";
@@ -149,12 +165,15 @@ export function BizDashboard({ lang, site, board }: { lang: Lang; site: SiteId; 
     return (
       <>
         {current.id === "calendar" && <CalendarView lang={lang} modules={visible} rows={state.rows} today={today} />}
-        <Records key={current.id} lang={lang} m={current} rows={state.rows} setRows={setRows} today={today} />
+        <Records key={current.id} lang={lang} m={current} modules={biz.modules} rows={state.rows} setRows={setRows} today={today} />
       </>
     );
   };
 
-  const footer = biz.footer.filter(can).map((id) => fixed[id] ?? item(biz.modules.find((m) => m.id === id)!));
+  const footer = biz.footer.filter(can).map((id) => {
+    const found = fixed[id] ?? item(biz.modules.find((m) => m.id === id)!);
+    return { ...found, label: SHORT[id]?.[lang] ?? found.label };
+  });
   const title = current?.title[lang] ?? fixed[screen]?.label ?? T.overview[lang];
 
   return (
@@ -167,7 +186,7 @@ export function BizDashboard({ lang, site, board }: { lang: Lang; site: SiteId; 
           <span {...stylex.props(st.muted)}>{T.title[lang]}</span>
         </div>
         <div {...stylex.props(st.role)}>
-          <Autocomplete lang={lang} label={T.role[lang]} value={role.id} onChange={(id) => update((d) => ({ ...d, role: id }))} options={biz.roles.map((r) => ({ value: r.id, label: r.label[lang] }))} />
+          <Autocomplete inline lang={lang} label={T.role[lang]} value={role.id} onChange={(id) => update((d) => ({ ...d, role: id }))} options={biz.roles.map((r) => ({ value: r.id, label: r.label[lang] }))} />
         </div>
         <button type="button" onClick={reset} {...stylex.props(st.chip)}><RotateCcw size={16} aria-hidden />{T.reset[lang]}</button>
         <div {...stylex.props(st.langs)}>
@@ -315,11 +334,21 @@ function CalendarView({ lang, modules, rows, today }: { lang: Lang; modules: Mod
   );
 }
 
-function Records({ lang, m, rows, setRows, today }: { lang: Lang; m: Module; rows: Rows; setRows: (fn: (r: Rows) => Rows) => void; today: string }) {
+function Records({ lang, m, modules, rows, setRows, today }: { lang: Lang; m: Module; modules: Module[]; rows: Rows; setRows: (fn: (r: Rows) => Rows) => void; today: string }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const key = `add-${m.id}`;
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [doomed, setDoomed] = useState<Row | null>(null);
+  const key = `${editing ? "edit" : "add"}-${m.id}`;
+  const delKey = `delete-${m.id}`;
+  const all = rows[m.id] ?? [];
+  const sum = m.fields.find((x) => x.type === "money");
+  const nameOf = (r: Row) => show(r.v[m.fields[0].key], m.fields[0].type, lang);
+  /** Form text of a stored value. Choices are keyed by their English text. */
+  const draftOf = (r: Row, x: Module["fields"][number]) => text(r.v[x.key], x.type === "select" || x.type === "ref" ? "en" : lang);
+  const openAdd = () => { setEditing(null); setDraft({}); openDialog(`add-${m.id}`); };
+  const openEdit = (r: Row) => { setEditing(r); setDraft(Object.fromEntries(m.fields.map((x) => [x.key, draftOf(r, x)]))); openDialog(`edit-${m.id}`); };
   const list = (rows[m.id] ?? []).filter((r) => (status === "all" || String(r.s) === status)
     && m.fields.map((x) => show(r.v[x.key], x.type, lang)).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -329,9 +358,12 @@ function Records({ lang, m, rows, setRows, today }: { lang: Lang; m: Module; row
   const set = (k: string) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
   const bad = m.fields.some((x) => !draft[x.key]?.trim() || ((x.type === "number" || x.type === "money") && !(Number(draft[x.key]) >= 0)));
   const save = () => {
-    const v = Object.fromEntries(m.fields.map((x) => [x.key, x.type === "select" || x.type === "ref" ? choices(x).find((c) => text(c, "en") === draft[x.key]) ?? draft[x.key] : draft[x.key].trim()]));
-    setRows((r) => addRow(r, m.id, v, m.auto?.(v) ?? 0));
-    setQuery(""); setStatus("all"); setDraft({});
+    const v = Object.fromEntries(m.fields.map((x) => [x.key,
+      // An untouched value keeps all three languages of the sample data.
+      editing && draft[x.key] === draftOf(editing, x) ? editing.v[x.key]
+        : x.type === "select" || x.type === "ref" ? choices(x).find((c) => text(c, "en") === draft[x.key]) ?? draft[x.key] : draft[x.key].trim()]));
+    if (editing) setRows((r) => editRow(r, modules, m.id, editing.id, v));
+    else { setRows((r) => addRow(r, m.id, v, m.auto?.(v) ?? 0)); setQuery(""); setStatus("all"); }
   };
 
   return (
@@ -344,9 +376,14 @@ function Records({ lang, m, rows, setRows, today }: { lang: Lang; m: Module; row
         <div {...stylex.props(st.filter)}>
           <Autocomplete lang={lang} label={T.status[lang]} value={status} onChange={setStatus} options={[{ value: "all", label: T.all[lang] }, ...m.statuses.map((x, i) => ({ value: String(i), label: x.label[lang] }))]} />
         </div>
-        <button type="button" onClick={() => { setDraft({}); openDialog(key); }} {...stylex.props(st.btn, st.on, st.addBtn)}><Plus size={16} aria-hidden />{T.add[lang]}</button>
+        <button type="button" onClick={openAdd} {...stylex.props(st.btn, st.on, st.addBtn)}><Plus size={16} aria-hidden />{T.add[lang]}</button>
       </div>
-      <p {...stylex.props(st.muted)} role="status">{list.length} {T.count[lang]}</p>
+      <div {...stylex.props(st.checks)}>
+        {m.statuses.map((x, i) => (
+          <button key={x.label.en} type="button" aria-pressed={status === String(i)} onClick={() => setStatus(status === String(i) ? "all" : String(i))} {...stylex.props(st.btn, status === String(i) && st.on)}>{x.label[lang]} {all.filter((r) => r.s === i).length}</button>
+        ))}
+      </div>
+      <p {...stylex.props(st.muted)} role="status">{list.length} {T.count[lang]}{sum && ` · ${R.total[lang]}${sum.label[lang]} ${money(list.reduce((n, r) => n + num(r.v[sum.key]), 0), lang)}`}</p>
       <div {...stylex.props(st.grid)}>
         {list.map((r) => {
           const flow = m.statuses[r.s];
@@ -368,13 +405,15 @@ function Records({ lang, m, rows, setRows, today }: { lang: Lang; m: Module; row
               <div {...stylex.props(st.checks)}>
                 {to && <button type="button" data-next onClick={() => setRows((x) => advance(x, m, r.id))} {...stylex.props(st.btn)}>{T.next[lang]} {to.label[lang]}<ArrowRight size={15} aria-hidden /></button>}
                 {m.actions?.filter((a) => a.when?.(r) ?? true).map((a) => <button key={a.id} type="button" data-action={a.id} onClick={() => setRows((x) => a.run(x, r))} {...stylex.props(st.btn)}>{a.label[lang]}</button>)}
+                <button type="button" data-edit aria-label={`${R.edit[lang]} ${nameOf(r)}`} onClick={() => openEdit(r)} {...stylex.props(st.btn)}><Pencil size={15} aria-hidden />{R.edit[lang]}</button>
+                <button type="button" data-delete aria-label={`${R.del[lang]} ${nameOf(r)}`} onClick={() => { setDoomed(r); openDialog(delKey); }} {...stylex.props(st.btn)}><Trash2 size={15} aria-hidden />{R.del[lang]}</button>
               </div>
             </article>
           );
         })}
       </div>
       {!list.length && <p {...stylex.props(st.muted)}>{T.empty[lang]}</p>}
-      <FormDialog dialogKey={key} lang={lang} title={`${T.add[lang]}: ${m.title[lang]}`} missing={bad} onConfirm={save}
+      <FormDialog dialogKey={key} lang={lang} title={`${editing ? R.edit[lang] : T.add[lang]}: ${m.title[lang]}`} missing={bad} done={R.saved[lang]} onConfirm={save}
         summary={m.fields.map((x) => {
           const v = draft[x.key] ?? "";
           const picked = x.type === "select" || x.type === "ref" ? choices(x).find((c) => text(c, "en") === v) ?? v : v;
@@ -389,6 +428,18 @@ function Records({ lang, m, rows, setRows, today }: { lang: Lang; m: Module; row
           <TextField key={x.key} label={x.label[lang]} value={draft[x.key] ?? ""} onChange={set(x.key)} required inputMode={x.type === "text" ? "text" : "numeric"} />
         ))}
       </FormDialog>
+      <Dialog dialogKey={delKey} lang={lang} title={R.delTitle[lang]}>
+        {doomed && (
+          <>
+            <p {...stylex.props(st.wrap)}><strong>{nameOf(doomed)}</strong></p>
+            <p {...stylex.props(st.muted)}>{R.delNote[lang]}</p>
+            <div {...stylex.props(st.checks)}>
+              <button type="button" onClick={closeDialog} {...stylex.props(st.btn)}>{R.cancel[lang]}</button>
+              <button type="button" data-confirm-delete onClick={() => { setRows((r) => removeRow(r, m.id, doomed.id)); setDoomed(null); closeDialog(); }} {...stylex.props(st.btn, st.danger)}><Trash2 size={15} aria-hidden />{R.del[lang]}</button>
+            </div>
+          </>
+        )}
+      </Dialog>
     </>
   );
 }
@@ -399,10 +450,10 @@ const st = stylex.create({
   head: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, paddingBlock: 10, paddingInline: 16, backgroundColor: "var(--surface)", borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: "var(--line)" },
   titles: { display: "flex", flexDirection: "column", marginInlineEnd: "auto", minWidth: 0 },
   brand: { fontSize: 17 },
-  role: { width: { default: "100%", [wide]: 220 }, order: { default: 5, [wide]: 0 } },
-  chip: { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, paddingInline: 12, borderRadius: 999, borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "transparent", fontSize: 13 },
-  langs: { display: "flex", gap: 2 },
-  lang: { whiteSpace: "nowrap", fontSize: 13, paddingBlock: 6, paddingInline: 10, borderRadius: 999 },
+  role: { width: { default: "100%", [wide]: 290 }, order: { default: 5, [wide]: 0 } },
+  chip: { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, paddingInline: 12, borderRadius: 999, borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "transparent", fontSize: 13 },
+  langs: { display: "flex", alignItems: "center", gap: 2 },
+  lang: { display: "inline-flex", alignItems: "center", minHeight: 40, whiteSpace: "nowrap", fontSize: 13, paddingInline: 10, borderRadius: 999 },
   on: { backgroundColor: "var(--brand)", color: "var(--brandInk)", borderColor: "var(--brand)" },
   demo: { fontSize: 12, textAlign: "center", paddingBlock: 4, paddingInline: 16, backgroundColor: "var(--accent)", color: "#111" },
   body: { maxWidth: 1360, marginInline: "auto", padding: { default: 12, [wide]: 20 }, display: "grid", gap: 20, gridTemplateColumns: { default: "minmax(0, 1fr)", [wide]: "240px minmax(0, 1fr)" }, alignItems: "start" },
@@ -429,6 +480,7 @@ const st = stylex.create({
   dd: { margin: 0, fontSize: 14, textAlign: "end", minWidth: 0, overflowWrap: "anywhere" },
   checks: { display: "flex", flexWrap: "wrap", gap: 8 },
   btn: { display: "inline-flex", alignItems: "center", justifyContent: "center", justifySelf: "start", gap: 6, minHeight: 40, paddingInline: 14, borderRadius: 12, borderWidth: 1, borderStyle: "solid", borderColor: "var(--line)", backgroundColor: "transparent", color: "inherit", fontSize: 14, fontWeight: 600, transform: { default: "none", ":active": "scale(0.96)" }, transition: "transform 150ms, background-color 200ms" },
+  danger: { backgroundColor: "#c62828", borderColor: "#c62828", color: "#fff" },
   addBtn: { minHeight: 46, backgroundColor: "var(--brand)", color: "var(--brandInk)" },
   tools: { display: "flex", flexWrap: "wrap", gap: 10, alignItems: "flex-end" },
   searchBox: { position: "relative", flexGrow: 1, flexBasis: 220, minWidth: 0 },
@@ -448,5 +500,5 @@ const st = stylex.create({
   barPill: (x: string, width: string) => ({ position: "absolute", top: 4, bottom: 4, left: 4, width, transform: `translateX(${x})`, borderRadius: 999, backgroundColor: "var(--brand)", transition: "transform 300ms" }),
   barItem: { position: "relative", flex: "1 1 0", minWidth: 0, padding: 0, minHeight: 52, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, borderWidth: 0, backgroundColor: "transparent", color: "inherit" },
   barOn: { color: "var(--brandInk)" },
-  barLabel: { fontSize: 11, lineHeight: 1.2, maxWidth: "100%", paddingInline: 2, textAlign: "center", overflow: "hidden", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflowWrap: "anywhere" },
+  barLabel: { fontSize: 11, lineHeight: 1.45, maxWidth: "100%", paddingInline: 2, textAlign: "center", overflow: "hidden", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflowWrap: "anywhere" },
 });

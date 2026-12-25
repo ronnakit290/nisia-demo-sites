@@ -1,4 +1,4 @@
-import { t, type Business } from "../types";
+import { t, type Business, num, monthly } from "../types";
 import { customerRef, customers, documents, events } from "../shared";
 import { flow, m } from "./short";
 
@@ -42,5 +42,9 @@ export const property: Business = {
       [listing(), "headline:text:พาดหัว|Headline|标题"], flow.on, [[1, L1, "บ้านพร้อมสวน ใกล้ตลาด|House with garden near the market|近市场带花园住宅"]]),
     m("addon", "referral|gift", "ผู้แนะนำ|Referrals|推荐人", "ติดตามค่าตอบแทนผู้แนะนำ|Track referral rewards|跟踪推荐奖励",
       ["name:text:ผู้แนะนำ|Referrer|推荐人", "amount:money:ค่าตอบแทน|Reward|奖励"], flow.pay, [[0, "คุณเอ (สมมติ)|A (fictional)|A（虚构）", "5000"]]),
+    m("addon", "loans|calculator", "คำนวณค่างวดสินเชื่อ|Loan calculator|贷款计算", "กรอกดอกเบี้ยเอง ผลเป็นค่าประมาณ ไม่ใช่ข้อเสนอของธนาคาร|You enter the rate; an estimate, not a bank offer|利率自行填写，仅为估算，非银行报价",
+      [customerRef(), "amount:money:ยอดกู้|Loan|贷款额", "rate:number:ดอกเบี้ยต่อปี %|Yearly rate %|年利率%", "years:number:จำนวนปี|Years|年限"], flow.check, [[0, C1, "3000000", "6", "30"]], { computed: [{ label: t("ค่างวดต่อเดือนโดยประมาณ|Monthly estimate|预计月供"), money: true, value: (r) => monthly(num(r.v.amount), num(r.v.rate), num(r.v.years)) }] }),
+    m("addon", "esign|signature", "ส่งเอกสารให้เซ็น|E-signature|电子签署", "สถานะส่งเซ็น ตัวอย่างนี้ไม่มีผลเป็นลายเซ็นจริง|Signing status; this demo is not a real signature|签署状态，演示不构成真实签名",
+      [customerRef(), "doc:text:เอกสาร|Document|文件", "date:date:ครบกำหนด|Due|截止日"], flow.check, [[0, C2, "สัญญาจอง|Booking agreement|认购书", "@4"]]),
   ],
 };

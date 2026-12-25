@@ -1,5 +1,5 @@
 import { num, patchRow, t, type Business } from "../types";
-import { customerRef, customers, documents, events } from "../shared";
+import { customerRef, customers, documents, events, ledger } from "../shared";
 import { flow, m } from "./short";
 
 const C1 = "คุณบอส (สมมติ)|Boss (fictional)|Boss（虚构）";
@@ -45,5 +45,8 @@ export const restaurant: Business = {
       ["no:text:หมายเลขคิว|Ticket|号码", "people:number:จำนวนคน|Guests|人数"], flow.appoint, [[0, "A-07", "3"]]),
     m("addon", "recipes|calculator", "สูตรอาหารและต้นทุน|Recipes and food cost|配方与成本", "ต้นทุนต่อจานจากสูตร|Cost per plate from the recipe|按配方计算单份成本",
       [dish(), "cost:money:ต้นทุนต่อจาน|Cost per plate|单份成本"], flow.on, [[1, D1, "92"]]),
+    m("addon", "staff|users", "พนักงานและกะงาน|Staff and shifts|员工与排班", "ตารางกะและการเข้างาน|Shift schedule and attendance|班次安排与出勤",
+      ["name:text:พนักงาน|Employee|员工", "shift:text:กะ|Shift|班次", "date:date:วันที่|Date|日期"], flow.check, [[0, "คุณฝน (สมมติ)|Fon (fictional)|Fon（虚构）", "กะเย็น 16:00-22:00|Evening 16:00-22:00|晚班16:00-22:00", "@0"]]),
+    ledger([[1, "ยอดขายหน้าร้าน|Dine-in sales|堂食营业额", "รายรับ|Income|收入", "24000", "@-1"], [0, "ซื้อวัตถุดิบสด|Fresh ingredients|生鲜采购", "รายจ่าย|Expense|支出", "7800", "@0"]]),
   ],
 };

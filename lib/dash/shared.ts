@@ -32,3 +32,14 @@ export function events(seed: [number, string, string, string][]): Module {
     calendar: true, seed,
   });
 }
+
+/** Simple income and expense book, the hand-off point to an accounting system. */
+export function ledger(seed: [number, string, string, string, string][]): Module {
+  return mod({
+    id: "ledger", group: "addon", icon: "wallet", title: f("x:text:บัญชีรับจ่าย|Income and expenses|收支账").label,
+    desc: f("x:text:บันทึกรายรับรายจ่ายเพื่อส่งต่อระบบบัญชี ตัวอย่างนี้ไม่ได้เชื่อมจริง|Cash book to hand over to accounting; nothing is connected|收支记录，演示未连接财务系统").label,
+    fields: [f("title:text:รายการ|Item|项目"), { key: "kind", type: "select", label: f("x:text:ประเภท|Type|类型").label, options: [f("x:text:รายรับ|Income|收入").label, f("x:text:รายจ่าย|Expense|支出").label] }, f("amount:money:ยอดเงิน|Amount|金额"), f("date:date:วันที่|Date|日期")],
+    statuses: statuses(["รอตรวจ|Pending|待确认", "warn"], ["ลงบัญชีแล้ว|Posted|已入账", "good"]),
+    calendar: true, seed,
+  });
+}

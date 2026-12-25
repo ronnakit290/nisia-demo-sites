@@ -1,4 +1,4 @@
-import { t, type Business } from "../types";
+import { t, type Business, num } from "../types";
 import { customerRef, customers, documents, events } from "../shared";
 import { flow, m } from "./short";
 
@@ -39,5 +39,9 @@ export const services: Business = {
       [customerRef(), "hours:number:ชั่วโมง|Hours|小时", "date:date:วันที่|Date|日期"], flow.check, [[0, C2, "3", "@-1"]]),
     m("addon", "review|check", "ตรวจคุณภาพงานแปล|Translation QA|译文质检", "คะแนนและข้อแก้ไขก่อนส่งมอบ|Score and fixes before delivery|交付前评分与修改",
       ["job:text:งาน|Job|项目", "score:number:คะแนน|Score|评分"], flow.check, [[0, "คู่มือสินค้า|Product manual|产品手册", "92"]]),
+    m("addon", "contracts|signature", "สัญญาและลายเซ็น|Contracts and e-signature|合同与电子签", "สถานะส่งเซ็น ตัวอย่างนี้ไม่มีผลเป็นลายเซ็นจริง|Signing status; this demo is not a real signature|签署状态，演示不构成真实签名",
+      [customerRef(), "doc:text:สัญญา|Contract|合同", "date:date:ครบกำหนด|Due|截止日"], flow.check, [[0, C1, "สัญญารักษาความลับ|Non-disclosure agreement|保密协议", "@3"]]),
+    m("addon", "profit|chart", "กำไรรายงาน|Job profitability|项目利润", "รายรับเทียบต้นทุนของแต่ละงาน|Income against cost per job|每个项目的收入与成本",
+      ["job:text:งาน|Job|项目", "income:money:รายรับ|Income|收入", "cost:money:ต้นทุน|Cost|成本"], flow.check, [[0, "แปลคู่มือเครื่องจักร|Machine manual translation|设备手册翻译", "28000", "16500"]], { computed: [{ label: t("กำไร|Profit|利润"), money: true, value: (r) => num(r.v.income) - num(r.v.cost) }] }),
   ],
 };

@@ -9,7 +9,7 @@ import { toISODate } from "./datetime";
  */
 export function useDemoState<T>(key: string, seed: (today: string) => T) {
   const [box, setBox] = useState<{ day: string; data: T } | null>(null);
-  const storageKey = `demo-dash:${key}:v1`;
+  const storageKey = `demo-dash:${key}:v2`;
   useEffect(() => {
     const day = toISODate(new Date());
     let data: T | undefined;

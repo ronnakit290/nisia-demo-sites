@@ -74,3 +74,34 @@ export function advance(rows: Rows, m: Module, id: string): Rows {
   const moved = patchRow(rows, m.id, id, () => next);
   return m.onStatus ? m.onStatus(moved, next) : moved;
 }
+
+/** The value other records use to point at this one. */
+const refKey = (r: Row) => r.v.name ?? r.v.no;
+
+/** Save new values. Renaming a record also renames the references to it. */
+export function editRow(rows: Rows, modules: Module[], moduleId: string, id: string, v: Record<string, Value>): Rows {
+  const m = modules.find((x) => x.id === moduleId)!;
+  const old = (rows[moduleId] ?? []).find((r) => r.id === id);
+  if (!old) return rows;
+  let next = patchRow(rows, moduleId, id, (r) => ({ ...r, v, s: m.auto ? m.auto(v) : r.s }));
+  const from = refKey(old);
+  const to = v.name ?? v.no;
+  if (from === undefined || to === undefined || same(from, to) || next[moduleId].some((r) => same(refKey(r), from))) return next;
+  for (const other of modules) {
+    for (const field of other.fields.filter((x) => x.ref === moduleId)) {
+      next = { ...next, [other.id]: (next[other.id] ?? []).map((r) => (same(r.v[field.key], from) ? { ...r, v: { ...r.v, [field.key]: to } } : r)) };
+    }
+  }
+  return next;
+}
+
+export const removeRow = (rows: Rows, moduleId: string, id: string): Rows =>
+  ({ ...rows, [moduleId]: (rows[moduleId] ?? []).filter((r) => r.id !== id) });
+
+/** Level monthly instalment. A rate of 0 splits the amount evenly. */
+export function monthly(amount: number, yearlyRate: number, years: number): number {
+  const n = Math.round(years * 12);
+  const r = yearlyRate / 1200;
+  if (n <= 0) return 0;
+  return Math.round(r ? (amount * r) / (1 - (1 + r) ** -n) : amount / n);
+}

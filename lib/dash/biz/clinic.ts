@@ -48,5 +48,9 @@ export const clinic: Business = {
       [[1, P2, "320", "ส่วนลดวันเกิด|Birthday voucher|生日券"]]),
     m("addon", "consent|signature", "ใบยินยอมอิเล็กทรอนิกส์|E-consent|电子同意书", "ติดตามสถานะการลงนามใบยินยอม|Track consent form signing|跟踪同意书签署状态",
       [who(), "form:text:แบบฟอร์ม|Form|表单"], flow.check, [[0, P3, "ยินยอมถ่ายภาพ|Photo consent|拍照同意"]]),
+    m("addon", "claims|shield", "เคลมประกัน|Insurance claims|保险理赔", "ติดตามเอกสารเคลมของคนไข้ ตัวอย่างนี้ไม่ได้เชื่อมบริษัทประกัน|Track claim paperwork; no insurer is connected|跟踪理赔资料，演示未连接保险公司",
+      [who(), "insurer:text:บริษัทประกัน|Insurer|保险公司", "amount:money:ยอดเคลม|Claim|理赔金额", "date:date:วันยื่น|Filed|提交日"], flow.check, [[0, P1, "ประกันตัวอย่าง A|Sample insurer A|示例保险A", "3200", "@-2"]]),
+    m("addon", "branches|building", "ค่าใช้จ่ายแยกสาขา|Branch expenses|分店支出", "บันทึกค่าใช้จ่ายของแต่ละสาขา|Expenses per branch|各分店费用记录",
+      ["branch:text:สาขา|Branch|分店", "title:text:รายการ|Item|项目", "amount:money:ยอดเงิน|Amount|金额"], flow.pay, [[0, "สาขาตัวอย่าง 2|Sample branch 2|示例分店2", "ค่าเช่าพื้นที่|Rent|租金", "45000"]]),
   ],
 };

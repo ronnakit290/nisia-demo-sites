@@ -244,7 +244,7 @@ export function RestaurantDashboard({ lang }: { lang: Lang }) {
                       <strong>{item.name[lang]}</strong>
                       <span {...stylex.props(s.muted)}>{item.qty}/{item.min} {item.unit[lang]}</span>
                     </div>
-                    <ActionButton onClick={() => restockIng(item.id, 10)}>{RD_COPY.btnRestock10[lang]}</ActionButton>
+                    <ActionButton disabled={item.qty >= item.max} onClick={() => restockIng(item.id, 10)}>{RD_COPY.btnRestock10[lang]}</ActionButton>
                   </div>
                 ))}
               </div>
@@ -257,8 +257,8 @@ export function RestaurantDashboard({ lang }: { lang: Lang }) {
               note={metrics.topDish ? `${RD_COPY.topProfitPrefix[lang]} ${metrics.topDish.name} (${money(metricMode === "profit" ? metrics.topDish.profit : metrics.topDish.revenue, lang)})` : undefined}
               action={
                 <div {...stylex.props(s.btns)}>
-                  <ActionButton primary={metricMode === "profit"} onClick={() => setMetricMode("profit")}>{RD_COPY.modeProfit[lang]}</ActionButton>
-                  <ActionButton primary={metricMode === "revenue"} onClick={() => setMetricMode("revenue")}>{RD_COPY.modeRevenue[lang]}</ActionButton>
+                  <ActionButton aria-pressed={metricMode === "profit"} primary={metricMode === "profit"} onClick={() => setMetricMode("profit")}>{RD_COPY.modeProfit[lang]}</ActionButton>
+                  <ActionButton aria-pressed={metricMode === "revenue"} primary={metricMode === "revenue"} onClick={() => setMetricMode("revenue")}>{RD_COPY.modeRevenue[lang]}</ActionButton>
                 </div>
               }
             >
@@ -440,8 +440,8 @@ export function RestaurantDashboard({ lang }: { lang: Lang }) {
                       </div>
                     </div>
                     <div {...stylex.props(s.btns)}>
-                      <ActionButton onClick={() => restockIng(item.id, 10)}>{RD_COPY.btnRestock10[lang]}</ActionButton>
-                      <ActionButton primary={low} onClick={() => restockIng(item.id, 25)}>{RD_COPY.btnRestock25[lang]}</ActionButton>
+                      <ActionButton disabled={item.qty >= item.max} onClick={() => restockIng(item.id, 10)}>{RD_COPY.btnRestock10[lang]}</ActionButton>
+                      <ActionButton disabled={item.qty >= item.max} primary={low} onClick={() => restockIng(item.id, 25)}>{RD_COPY.btnRestock25[lang]}</ActionButton>
                     </div>
                   </div>
                 );

@@ -1,5 +1,5 @@
 import { t, type Business } from "../types";
-import { customerRef, customers, documents, events } from "../shared";
+import { customerRef, customers, documents, events, ledger } from "../shared";
 import { flow, m } from "./short";
 
 const G1 = "คุณพลอย (สมมติ)|Ploy (fictional)|Ploy（虚构）";
@@ -41,5 +41,10 @@ export const hotel: Business = {
       [room(), "item:text:รายการ|Order|菜品", "amount:money:ยอดเงิน|Amount|金额"], flow.todo, [[0, r1, "ข้าวต้มปลา|Fish rice soup|鱼肉粥", "150"]]),
     m("addon", "pricing|percent", "ปรับราคาตามช่วง|Rate planner|价格日历", "ราคาพิเศษตามวันที่|Special rates by date|按日期设置特价",
       ["name:text:ชื่อช่วง|Season|时段", "price:money:ราคาต่อคืน|Nightly rate|每晚房价", "date:date:เริ่มใช้|Starts|开始日期"], flow.on, [[0, "วันหยุดยาว|Long weekend|长假", "1900", "@10"]]),
+    m("addon", "keycards|door", "คีย์การ์ด|Key cards|房卡", "ออกและรับคืนบัตรห้อง ตัวอย่างนี้ไม่ได้สั่งประตูจริง|Issue and return cards; no lock is connected|发放与回收房卡，演示未连接门锁",
+      ["room:text:ห้อง|Room|房间", "guest:text:ผู้ถือ|Holder|持卡人", "date:date:หมดอายุ|Expires|失效日"], flow.check, [[0, "101", "คุณกิตติ (สมมติ)|Kitti (fictional)|Kitti（虚构）", "@2"]]),
+    m("addon", "nightaudit|clock", "ปิดยอดประจำวัน|Night audit|夜审", "ตรวจยอดก่อนขึ้นวันใหม่|Balance the day before rolling over|过账前核对当日营收",
+      ["item:text:รายการตรวจ|Check|核对项", "amount:money:ยอดเงิน|Amount|金额", "date:date:วันที่|Date|日期"], flow.check, [[0, "เงินสดหน้าเคาน์เตอร์|Front desk cash|前台现金", "5400", "@0"]]),
+    ledger([[1, "ค่าห้องจากช่องทางจอง|Room revenue from booking channel|渠道房费收入", "รายรับ|Income|收入", "24000", "@-1"], [0, "ค่าซักผ้าปูที่นอน|Linen laundry|布草洗涤费", "รายจ่าย|Expense|支出", "7800", "@0"]]),
   ],
 };
